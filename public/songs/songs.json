@@ -1,0 +1,11 @@
+{
+  "songs": [
+    {"id": "nine-lanterns", "title": "Nine Lanterns", "style": "Zeibekiko", "key": "D minor", "meter": "9/8", "measures": 33},
+    {"id": "harbour-steps", "title": "Harbour Steps", "style": "Hasapiko", "key": "B minor", "meter": "4/4", "measures": 11},
+    {"id": "almond-tree", "title": "The Almond Tree", "style": "Kalamatianos", "key": "D major", "meter": "7/8", "measures": 22},
+    {"id": "kite-weather", "title": "Kite Weather", "style": "Karsilamas", "key": "A major", "meter": "9/8", "measures": 17},
+    {"id": "copper-street", "title": "Copper Street", "style": "Tsifteteli", "key": "E minor", "meter": "4/4", "measures": 24},
+    {"id": "low-tide", "title": "Low Tide", "style": "Waltz", "key": "F major", "meter": "3/4", "measures": 24},
+    {"id": "letter-from-the-island", "title": "Letter from the Island", "style": "Ballad", "key": "A minor", "meter": "4/4", "measures": 52}
+  ]
+}

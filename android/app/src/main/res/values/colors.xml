@@ -1,0 +1,7 @@
+<resources>
+    <!-- OpenStand cobalt -->
+    <color name="icon_background">#0047AB</color>
+    <!-- The app's background in its two looks: the bg colour in src/style.css -->
+    <color name="background_dark_look">#222831</color>
+    <color name="background_light_look">#F9F8F6</color>
+</resources>

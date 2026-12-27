@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+// package.json holds the version of both apps. Android also wants a number that grows with every release:
+// 1.2.3 is 10203.
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def (major, minor, patch) = appVersion.tokenize('.').collect { it as int }
+
+android {
+    namespace 'io.github.tommykmusic.openstand'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.tommykmusic.openstand'
+        minSdk 26
+        targetSdk 35
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
+    }
+
+    // Use the same production web bundle as the desktop player.
+    sourceSets.main.assets.srcDirs = [rootProject.file('../dist')]
+    androidResources.noCompress += ['mp3', 'flac', 'woff2']
+    buildTypes {
+        release {
+            // Signed with this computer's debug key, so that anyone can build and install it.
+            // scripts/sign-android.ps1 signs an official release with the project's own key.
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    // WebViewCompat.addDocumentStartJavaScript and addWebMessageListener, for key change in YouTube's
+    // embedded player (PracticeActivity.prepareYouTubePitch). 1.14.0 needs compileSdk 34 and AGP 8.1.1 or
+    // later.
+    implementation 'androidx.webkit:webkit:1.14.0'
+}

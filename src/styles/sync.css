@@ -1,0 +1,655 @@
+/* Sync score (src/practice/ui/sync-bar.js, main.js renderSync): the button in the YouTube and
+   Recording docks, its menu once synced, and the sync bar above the deck while syncing. This file
+   loads before foundation.css: where both style the same thing these rules are the more specific. */
+
+/* ── The docks' button ── */
+.sync-pill {
+  flex: none;
+}
+
+.sync-pill-icon,
+.sync-pill-chevron {
+  display: inline-grid;
+  place-items: center;
+}
+
+.sync-pill-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sync-pill-short,
+.sync-pill:not(.synced) .sync-pill-chevron {
+  display: none;
+}
+
+.sync-pill-chevron {
+  margin-left: -2px;
+  color: var(--muted);
+}
+
+/* Syncing: the button is pressed, as the deck's toggles are. */
+.sync-pill.active,
+.sync-pill.active:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+.sync-pill.synced .sync-pill-icon {
+  color: var(--accent);
+}
+
+/* Small screens (and the YouTube side panel on a phone on its side, below): "Synced (16)"; the
+   whole name stays the button's accessible name (aria-label), its title and the menu's line. */
+@media (max-width: 680px) {
+  .sync-pill .sync-pill-long {
+    display: none;
+  }
+
+  .sync-pill .sync-pill-short {
+    display: inline;
+  }
+
+  .recording-dock .sync-pill {
+    height: 36px;
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}
+
+/* Phones in portrait: as tall as the recording's menu and Search beside it. */
+@media (max-width: 680px) and (orientation: portrait) {
+  .youtube-dock #yt-sync {
+    height: var(--yt-sel);
+    padding: 0 9px;
+    gap: 5px;
+  }
+}
+
+/* The side panel: as tall as Search beside it. */
+@media (min-width: 961px), (orientation: landscape) {
+  .studio-stage > #youtube-dock #yt-sync {
+    height: 30px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+}
+
+/* From 501px tall the panel has the room: with Sync score there, the buttons get a row of their own
+   under the recording's menu, and keep their words ("Synced (16 measures)", "Search"). */
+@media (min-width: 961px) and (min-height: 501px), (orientation: landscape) and (min-height: 501px) {
+  .studio-stage > #youtube-dock:has(#yt-sync:not([hidden])) {
+    grid-template-areas:
+      "video   video"
+      "status  status"
+      "choice  choice"
+      "actions actions"
+      "channel channel";
+  }
+}
+
+/* Shorter (a phone on its side) they stay beside the recording's menu: "Synced (16)", and Search as
+   its icon (style.css), so the menu keeps its width. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .studio-stage > #youtube-dock #yt-sync .sync-pill-long {
+    display: none;
+  }
+
+  .studio-stage > #youtube-dock #yt-sync .sync-pill-short {
+    display: inline;
+  }
+
+  .studio-stage > #youtube-dock:has(#yt-sync:not([hidden])) #yt-pick {
+    padding-inline: 9px;
+  }
+}
+
+/* 380px tall or less the panel's buttons are a column of 36px icons beside the player (style.css). */
+@media (orientation: landscape) and (max-height: 380px) {
+  .studio-stage > #youtube-dock #yt-sync {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .studio-stage > #youtube-dock #yt-sync .sync-pill-label,
+  .studio-stage > #youtube-dock #yt-sync .sync-pill-chevron {
+    display: none;
+  }
+}
+
+/* The menu once synced: Sync again, Clear sync…, placed above the button (main.js). */
+.sync-menu:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  background: var(--panel-alt);
+  color: var(--ink);
+  box-shadow: 0 12px 32px light-dark(rgba(34, 40, 49, 0.22), rgba(0, 0, 0, 0.5));
+}
+
+.sync-menu.placing {
+  visibility: hidden;
+}
+
+.sync-menu-note {
+  margin: 0 2px 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.sync-menu .tool-pill {
+  justify-content: flex-start;
+  height: 36px;
+}
+
+/* ── The sync bar ── */
+/* The bar is a container: its layout follows its own width (one row, a tighter row, or two rows),
+   so it fits the same way under the score with or without the YouTube player beside it. */
+.sync-bar {
+  flex: none;
+  container: sync / inline-size;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  box-shadow: inset 0 1px 0 light-dark(rgba(0, 71, 171, 0.08), #83b3ff14);
+}
+
+/* Focus on the bar itself (sync mode started from the keyboard, or brought back from the YouTube
+   player): T, Enter and Space work at once. */
+.sync-bar:focus {
+  outline: none;
+}
+
+.sync-bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.sync-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: "text quick undo tap done";
+  align-items: center;
+  gap: 6px 10px;
+  padding: 5px clamp(10px, 1.8cqi, 22px);
+}
+
+.sync-actions {
+  display: contents;
+}
+
+.sync-text {
+  grid-area: text;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sync-guide,
+.sync-status {
+  /* Room for the tails of g, j and p, as in .score-hint: the guide's lines are low beside the player. */
+  padding-bottom: 2px;
+  margin-bottom: -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-guide {
+  font-size: 13px;
+  font-weight: 780;
+  color: var(--accent-hi);
+}
+
+.sync-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-quick {
+  grid-area: quick;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  border-right: 1px solid light-dark(#c2d2ec, var(--accent-dim));
+}
+
+.sync-quick-label {
+  display: none;
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sync-tempo-tap,
+.sync-bpm {
+  height: 30px;
+}
+
+.sync-bpm {
+  align-items: center;
+}
+
+.sync-bpm input {
+  width: 4ch;
+}
+
+.sync-bar .sync-undo {
+  grid-area: undo;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--edge-strong);
+  background: light-dark(var(--panel), var(--panel-alt));
+}
+
+.sync-bar .sync-undo:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sync-tap {
+  grid-area: tap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 150px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
+  font-size: 14.5px;
+  font-weight: 820;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 12px light-dark(rgba(0, 71, 171, 0.3), rgba(0, 71, 171, 0.35));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sync-tap:hover {
+  background: var(--accent-fill-hover);
+}
+
+/* Pressed, or tapped with T or Enter. */
+.sync-tap:active,
+.sync-tap.tapped {
+  background: var(--accent-fill-press);
+  box-shadow: 0 0 0 3px light-dark(rgba(0, 71, 171, 0.35), #83b3ff99);
+}
+
+.sync-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #ffffff24;
+  border: 1px solid #ffffff4d;
+  color: var(--on-accent-fill);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sync-done {
+  grid-area: done;
+  height: 34px;
+}
+
+/* While syncing the visualizer gives its room to the bar, and the score keeps its height. */
+body.syncing #instrument-dock {
+  display: none !important;
+}
+
+/* The visualizer follows the recording once the score does. */
+body.source-recording.score-follows #instrument-dock .inst-title::after {
+  content: " · follows the recording";
+}
+
+/* Messages float above the bar too (main.js measures it into --sync-h). */
+body.syncing #toast {
+  bottom: calc(var(--deck-h, 96px) + var(--sync-h, 0px) + 12px);
+}
+
+body.syncing:has(#recording-dock:not([hidden])) #toast {
+  bottom: calc(var(--deck-h, 96px) + var(--rec-h, 0px) + var(--sync-h, 0px) + 12px);
+}
+
+/* Phones and tablets held upright: the YouTube player is stacked over the bar, and messages float
+   above both (style.css counts the player only). */
+@media (max-width: 960px) and (orientation: portrait) {
+  body.syncing:has(#youtube-dock:not([hidden])) #toast {
+    bottom: calc(var(--deck-h, 96px) + var(--sync-h, 0px) + var(--inst-h, 0px) + var(--yt-h, 0px) + 12px);
+  }
+}
+
+/* Touch screens: no key to show on the Tap button; the bar's small buttons get 44px-tall targets
+   that stay clear of each other. */
+@media (pointer: coarse) {
+  .sync-key {
+    display: none;
+  }
+
+  .sync-bar button {
+    position: relative;
+  }
+
+  /* The BPM box has its own (style.css), as the deck's has. */
+  .sync-bar .sync-undo::before,
+  .sync-bar .sync-done::before,
+  .sync-bar .sync-tempo-tap::before {
+    content: "";
+    position: absolute;
+    inset: -5px -3px;
+  }
+
+  .sync-menu .tool-pill {
+    height: 44px;
+  }
+}
+
+/* Tap tempo's name, kept for screen readers where the button shows only its icon (below). */
+.sync-tempo-tap > span {
+  white-space: nowrap;
+}
+
+/* A wide bar: the "Quick sync" word before its controls. */
+@container sync (min-width: 1000px) {
+  .sync-quick-label {
+    display: inline;
+  }
+}
+
+/* A narrower bar (a small window, a tablet, a phone on its side): one tighter row, Tap tempo as its
+   icon. */
+@container sync (min-width: 640px) and (max-width: 819px) {
+  .sync-inner {
+    gap: 6px 8px;
+  }
+
+  .sync-tempo-tap > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sync-tempo-tap {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .sync-tap {
+    min-width: 128px;
+  }
+}
+
+/* A narrow bar (phones in portrait, the column beside the YouTube player): two rows, the guide and the
+   status line over the controls in the order Tab takes them (Tap tempo, the BPM, Undo, Tap, Done),
+   Tap taking the row's room. */
+@container sync (max-width: 639px) {
+  .sync-inner {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "text  text text text"
+      "quick undo tap  done";
+    gap: 6px 8px;
+    padding: 6px 8px;
+  }
+
+  .sync-quick {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .sync-tap {
+    min-width: 0;
+  }
+}
+
+/* Up to 479px (phones in portrait): Tap tempo is its icon, and Done its word, so Tap keeps its words
+   ("Tap bar 12") beside them. */
+@container sync (max-width: 479px) {
+  .sync-tempo-tap > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sync-tempo-tap {
+    width: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .sync-done > svg {
+    display: none;
+  }
+
+  .sync-done {
+    padding-inline: 11px;
+  }
+}
+
+/* Phones (as the deck has them): bigger targets. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  .sync-guide {
+    font-size: 12.5px;
+  }
+
+  .sync-status {
+    font-size: 11px;
+  }
+
+  .sync-tap {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .sync-bar .sync-undo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .sync-done {
+    height: 36px;
+  }
+
+  .sync-tempo-tap,
+  .sync-bpm {
+    height: 36px;
+  }
+
+}
+
+/* Phones in portrait: with the YouTube player stacked over the bar, only the player stays in its
+   dock while syncing (the bar finishes); the score keeps the room. */
+@media (max-width: 680px) and (orientation: portrait) {
+  body.syncing .youtube-dock .yt-badge-row,
+  body.syncing .youtube-dock .yt-choice,
+  body.syncing .youtube-dock .yt-actions {
+    display: none;
+  }
+
+  body.syncing .youtube-dock {
+    padding-bottom: 0;
+  }
+}
+
+/* Desktop and landscape with the YouTube player beside the score: the bar sits under the score,
+   where the visualizer was. */
+@media (min-width: 961px), (orientation: landscape) {
+  .studio-stage:has(> #youtube-dock:not([hidden])) > #sync-bar {
+    grid-area: inst;
+    min-width: 0;
+  }
+}
+
+/* Short landscape screens: the score, the bar and the deck stack (the visualizer's column goes),
+   the Recording dock gives the score its room while syncing (Done finishes), and the bar is
+   tighter (Tap stays 44px tall). */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.syncing .studio-stage:has(> #youtube-dock[hidden]):has(> #sync-bar:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Beside the YouTube player the bar keeps the height of its two rows, and the score gives up its
+     30dvh floor (style.css) for it, as it does for a stacked player: on a phone on its side (592×336,
+     568×320) Tap stays whole above the deck instead of sliding under it, and the score does not
+     cover the guide. Done gives the score its room back. */
+  body.syncing .studio-stage:has(> #youtube-dock:not([hidden])):has(> #sync-bar:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  body.syncing .studio-stage:has(> #youtube-dock:not([hidden])):has(> #sync-bar:not([hidden])) > .score-panel {
+    min-height: 0;
+  }
+
+  body.syncing #recording-dock {
+    display: none !important;
+  }
+
+  body.syncing:has(#recording-dock:not([hidden])) #toast {
+    bottom: calc(var(--deck-h, 96px) + var(--sync-h, 0px) + 12px);
+  }
+
+  body.syncing:has(#youtube-dock[hidden] ~ #instrument-dock):has(#sync-bar:not([hidden])) #toast {
+    right: 12px;
+  }
+
+  .sync-inner {
+    gap: 4px 8px;
+    padding: 4px 10px;
+  }
+
+  .sync-guide {
+    font-size: 12px;
+  }
+
+  .sync-status {
+    font-size: 10.5px;
+  }
+
+  .sync-tap {
+    min-width: 120px;
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .sync-quick {
+    padding-right: 8px;
+  }
+
+  /* Two rows there (beside the YouTube player) take the score's height: the guide, which may wrap,
+     and the status line, over Tap tempo as its icon, the BPM and Tap. */
+  @container sync (max-width: 639px) {
+    .sync-inner {
+      padding: 4px 8px;
+    }
+
+    .sync-quick {
+      padding-right: 0;
+    }
+
+    .sync-guide {
+      white-space: normal;
+      line-height: 1.2;
+    }
+
+    .sync-tempo-tap > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .sync-tempo-tap {
+      width: 32px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .sync-tap {
+      min-width: 0;
+    }
+  }
+
+  /* Under 640px wide with the screen's whole width (Recording, a phone on its side at 592×336): one
+     row as from 640px, with the guide wrapping beside the controls, so two deck rows (a loop with
+     Clear, the trainer, a transposed key and Tone) stay on screen under the bar. */
+  @container sync (min-width: 480px) and (max-width: 639px) {
+    .sync-inner {
+      grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+      grid-template-areas: "text quick undo tap done";
+    }
+
+    .sync-tap {
+      min-width: 104px;
+    }
+
+    /* Beside the YouTube player (740×360, 780×360) the deck is one row and the score has the height:
+       the bar keeps its two rows there, so the guide and the status line ("Next tap marks bar 12",
+       "Or tap the first one, then set the tempo") keep their words, not cut to a 150px column. */
+    body:has(#youtube-dock:not([hidden])) .sync-inner {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "text  text text text"
+        "quick undo tap  done";
+    }
+
+    body:has(#youtube-dock:not([hidden])) .sync-tap {
+      min-width: 0;
+    }
+  }
+}
+
+/* A bar under 350px wide (phones under 350px held upright, the column beside the YouTube player on a
+   phone on its side at 568×320): the BPM field drops its unit (its name says BPM) and Tap its flag,
+   so Tap keeps its words ("Tap bar 12") whole beside Tap tempo, Undo and Done. */
+@container sync (max-width: 349px) {
+  .sync-bpm > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sync-tap > svg {
+    display: none;
+  }
+
+  .sync-tap {
+    padding-inline: 8px;
+  }
+}
+

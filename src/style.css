@@ -1,0 +1,3677 @@
+@font-face {
+  font-family: Manrope;
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* The look, dark or light. src/look.js puts the one that shows on <html> (data-look), from the choice
+   in Settings: Dark, Light, or System, which follows the computer's or tablet's own setting. Before it
+   has run, that setting decides here. A colour that differs between the looks is written
+   light-dark(its light value, its dark one). */
+:root {
+  color-scheme: light dark;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+}
+
+:root[data-look="light"] {
+  color-scheme: light;
+}
+
+:root[data-look="dark"] {
+  color-scheme: dark;
+}
+
+/* OpenStand's colours: slate, off-white and cobalt. In the dark, cobalt itself is too dark to read on slate
+   (1.8:1), so it only fills buttons, under white (8.4:1), and marks what is light: places on the score's
+   paper, and the focus ring of a white piano key. --accent, a light cobalt, is for text, icons, sliders
+   and focus rings. In the light, on white and off-white with slate text, --accent is cobalt itself.
+   Four parts keep one look whichever the app shows, each by a color-scheme of its own below: the score's
+   paper is always light; the count-in on it, the instrument's neck and the tuner's meter are always
+   dark. They are in this rule's list because the build writes light-dark() as variables, for Android
+   WebViews that don't know it, and those are settled where a colour is declared: a part that is not here
+   would show the app's own colours. */
+:root,
+.paper-scroll,
+.count-overlay,
+.fretboard-neck,
+.tuner-meter {
+  --bg: light-dark(#f9f8f6, #222831);
+  --bar: light-dark(#ffffff, #262c35); /* the top bar, the deck and the docks */
+  --panel: light-dark(#ffffff, #2a313a);
+  --panel-alt: light-dark(#eef0f3, #323842); /* popovers and buttons */
+  --control-hover: light-dark(#e7eaee, #3a414b);
+  --field: light-dark(#ffffff, #1a2028); /* fields, and in the dark the tuner's meter, sunk into the panels */
+  --well: light-dark(#f9f8f6, #141a22);
+  --edge: light-dark(#dcdee2, #414852);
+  --edge-strong: light-dark(#828892, #545b66);
+  --edge-hover: light-dark(#636974, #6d7784);
+  --ink: light-dark(#222831, #f9f8f6);
+  --muted: light-dark(#636a75, #a3adbd);
+  --accent: light-dark(#0047ab, #83b3ff);
+  --accent-hi: light-dark(#003687, #c1d9ff); /* text on --accent-dim */
+  --accent-dim: light-dark(#e4edfc, #2c405f); /* what is switched on */
+  --accent-soft: light-dark(#e4edfc, #1f2c40); /* the sync bar, and boxes that offer something */
+  --accent-soft-hover: light-dark(#e4edfc, #2b3a51);
+  --accent-border: light-dark(#6089cb, #5181cf);
+  --on-accent: light-dark(#ffffff, #092045); /* text on --accent */
+  --accent-fill: #0047ab; /* the brand's cobalt: buttons with white text, and marks on what is light */
+  --accent-fill-hover: light-dark(#00398c, #1e5dc2);
+  --accent-fill-press: light-dark(#002a6b, #003687);
+  --on-accent-fill: #ffffff;
+  --amber: #f5b95f;
+  --amber-ink: light-dark(#935e0d, #f5b95f); /* amber as text */
+  --amber-line: light-dark(#be7800, #f5b95f); /* and as a line or a bar */
+  --ok: light-dark(#007956, #63dfbe); /* in tune, and the level lights: green, as on other tuners */
+  --accomp: #63dfbe; /* the accompaniment on the neck and the piano; not blue, which is the lead's */
+  --danger: light-dark(#be3939, #ef6b6b);
+  --score-paper: #fbfaf4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 300px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  outline-offset: 2px;
+}
+
+/* Hints in the fields (the library's search, New song, the sync bar's BPM): --muted reads at 5.8:1 or
+   more on the dark fields, where the browser's own grey was under 4.5:1. */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.9);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* Lighter than the cobalt, which hardly shows on the dark fields. */
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Full-screen single-view studio shell */
+.app-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Top header bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 6px clamp(10px, 1.8vw, 22px);
+  background: var(--bar);
+  border-bottom: 1px solid var(--edge);
+  flex: none;
+  z-index: 6;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  flex: none;
+}
+
+.brand-btn:hover {
+  background: light-dark(rgba(34, 40, 49, 0.06), #ffffff0a);
+}
+
+/* openstand.svg is drawn for exactly 28 pixels; at another size its lines blur. Sharp screens get openstand-smooth.svg. */
+.brand-btn img {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.brand-name {
+  font-weight: 700; /* as in the logo, like the spacing */
+  font-size: 18px;
+  letter-spacing: -0.022em;
+  line-height: 1;
+}
+
+.nav-divider,
+.small-divider {
+  width: 1px;
+  background: var(--edge);
+  flex-shrink: 0;
+}
+
+.nav-divider {
+  height: 24px;
+}
+
+.piece-summary {
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.piece-summary:hover {
+  background: light-dark(rgba(34, 40, 49, 0.05), #ffffff09);
+}
+
+.piece-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.piece-title-row h1 {
+  font-size: clamp(14.5px, 1.45vw, 19px);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  /* Room for the tails of g, j and p, as in .score-hint, and for the accents of É and Å. */
+  padding-block: 3px 2px;
+  margin-block: -3px -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-tag {
+  color: light-dark(#414750, #bfd0dc);
+  background: var(--panel-alt);
+  border: 1px solid light-dark(var(--edge), var(--edge-strong));
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  flex: none;
+}
+
+.metadata {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 550;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.metadata span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metadata #key,
+.metadata #meter,
+.metadata #measure-count {
+  flex: none;
+}
+
+.metadata span.transposed {
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.metadata i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: light-dark(var(--edge-strong), var(--edge-hover));
+  flex: none;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.tool-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--edge-strong);
+  background: var(--panel-alt);
+  color: light-dark(#2d333c, #dce7f0);
+  font-size: 12px;
+  font-weight: 680;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.tool-pill:hover {
+  background: light-dark(#dfe3e8, var(--control-hover));
+  border-color: var(--edge-hover);
+  color: light-dark(var(--ink), #ffffff);
+}
+
+.tool-pill.active {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+.tool-pill.primary-pill {
+  background: var(--accent-fill);
+  border-color: var(--accent-border);
+  color: var(--on-accent-fill);
+  font-weight: 800;
+}
+
+.tool-pill.primary-pill:hover {
+  background: var(--accent-fill-hover);
+  color: var(--on-accent-fill);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: light-dark(#4e545e, #afc1d0);
+  padding: 3px;
+  text-decoration: none;
+}
+
+.icon-button:not(:disabled):hover {
+  background: light-dark(rgba(34, 40, 49, 0.08), #ffffff10);
+  color: light-dark(var(--ink), #ffffff);
+}
+
+.icon-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Studio stage & sheet music area */
+.studio-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.score-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.score-bar {
+  height: 32px;
+  padding: 0 clamp(10px, 1.8vw, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--edge);
+  flex: none;
+}
+
+.score-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score-tools {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.score-tools .icon-button {
+  min-width: 25px;
+  height: 25px;
+}
+
+.score-tools .icon-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.score-tools .small-divider {
+  height: 15px;
+  margin: 0 4px;
+}
+
+.score-tools #zoom {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: light-dark(#414751, #c2cfd9);
+  min-width: 34px;
+  text-align: center;
+  font-weight: 680;
+}
+
+.paper-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  background: var(--score-paper);
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: #9ba8a1 var(--score-paper);
+}
+
+.paper-scroll #paper {
+  min-height: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+/* Sticky zero-shift count-in badge inside paper-scroll */
+.count-overlay {
+  position: sticky;
+  top: 12px;
+  z-index: 12;
+  width: max-content;
+  height: 44px;
+  margin: 0 auto -44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color-scheme: dark; /* in both looks (the tokens' rule at the top) */
+  color: var(--ink);
+  background: rgba(38, 44, 53, 0.94);
+  border: 2px solid var(--accent);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.count-caption {
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9eb3c4;
+}
+
+#count-number {
+  font-size: 24px;
+  font-weight: 850;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.3ch;
+  text-align: center;
+}
+
+/* Distraction-free focus mode. A YouTube recording stays in view: its player may not be hidden
+   while it plays. */
+body.focus-mode .topbar,
+body.focus-mode #instrument-dock {
+  display: none !important;
+}
+
+body.focus-mode #focus {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* YouTube audio dock */
+.youtube-dock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px clamp(10px, 1.8vw, 22px);
+  background: var(--bar);
+  border-top: 1px solid var(--edge);
+  flex: none;
+}
+
+.yt-video-box {
+  width: 144px;
+  height: 81px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #070b0f;
+  border: 1px solid var(--edge-strong);
+  flex: none;
+  position: relative;
+}
+
+#yt-mount,
+.yt-video-box iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+.yt-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.yt-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: light-dark(#fdecee, #3a191e);
+  color: light-dark(#a3242f, #ff9ba4);
+  border: 1px solid light-dark(#e6aab2, #6b2d36);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 750;
+  flex: none;
+}
+
+.yt-sub {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-choice {
+  display: flex;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+}
+
+.yt-choice select {
+  min-width: 0;
+  height: 28px;
+  padding: 0 26px 0 9px;
+  font-size: 12.5px;
+  font-weight: 720;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-choice select:disabled {
+  cursor: default;
+  opacity: 1;
+  color: var(--muted);
+}
+
+.yt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+body.youtube-source .synth-only {
+  opacity: 0.45;
+}
+
+body.youtube-source .synth-only:hover,
+body.youtube-source .synth-only:focus-within {
+  opacity: 0.8;
+}
+
+/* Optional Instrument Fretboard / Piano Keyboard Dock */
+.instrument-dock {
+  background: var(--bar);
+  border-top: 1px solid var(--edge);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 224px;
+}
+
+.inst-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px clamp(10px, 1.8vw, 20px);
+  border-bottom: 1px solid var(--edge);
+}
+
+.inst-title {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: light-dark(#393f49, #cbd8e4);
+}
+
+.inst-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inst-chip {
+  font-size: 11px;
+  font-weight: 650;
+  color: light-dark(#484e58, #b7c7d6);
+  background: light-dark(var(--panel), var(--panel-alt));
+  border: 1px solid var(--edge-strong);
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+
+.inst-chip:hover {
+  background: var(--control-hover);
+  color: light-dark(var(--ink), #ffffff);
+}
+
+/* Fretboard visualization */
+.fretboard-scroll {
+  --board-pad: clamp(8px, 1.5vw, 18px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px var(--board-pad) 8px;
+  scrollbar-width: thin;
+}
+
+.fretboard {
+  min-width: max(820px, 102px + 28px * var(--frets, 24)); /* the columns below at their narrowest, and the neck's two borders */
+  max-width: 1360px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.fret-numbers {
+  display: grid;
+  grid-template-columns: 58px 42px repeat(var(--frets, 24), minmax(28px, 1fr));
+  align-items: center;
+  margin-bottom: 2px;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Above the sticky string names: an opaque cell, so the numbers of frets scrolled under the names
+   don't show above them. Column 1 is otherwise empty (the nut label is pinned to column 2). */
+.fret-numbers::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  position: sticky;
+  left: calc(-1 * var(--board-pad, 0px));
+  z-index: 2;
+  background: var(--bar); /* the instrument dock's background */
+}
+
+.fret-numbers .nut-col {
+  grid-column: 2;
+  text-align: center;
+  font-weight: 700;
+  color: light-dark(#5d646e, #9cb0c0);
+}
+
+.fret-numbers .fret-num {
+  text-align: center;
+}
+
+.fret-numbers .inlay-num {
+  color: light-dark(var(--ink), #d6e2ec);
+  font-weight: 750;
+}
+
+.fretboard-neck {
+  color-scheme: dark; /* wood and strings, in both looks (the tokens' rule at the top) */
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 58px 42px repeat(var(--frets, 24), minmax(28px, 1fr));
+  grid-template-rows: repeat(var(--strings, 4), 25px);
+  background: linear-gradient(180deg, #2d2018 0%, #211711 100%);
+  border: 1px solid #3c3028;
+  border-radius: 6px;
+  overflow: hidden;
+  /* clip, not hidden: a hidden neck would be the sticky string labels' scroll container */
+  overflow: clip;
+  position: relative;
+}
+
+.fret-inlay {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fret-inlay i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(235, 228, 212, 0.22);
+}
+
+.string-label {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 0 8px 0 4px;
+  background: var(--bar);
+  border-right: 1px solid var(--edge);
+  z-index: 2;
+  /* String names stay in view while the board scrolls sideways on a phone, flush with the
+     scroller's edge rather than its padding, so no sliver of the neck shows beside them */
+  position: sticky;
+  left: calc(-1 * var(--board-pad, 0px));
+}
+
+.string-label strong {
+  font-size: 11px;
+  font-weight: 800;
+  color: #dfe9f2;
+  font-variant-numeric: tabular-nums;
+}
+
+.string-label small {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.fret-cell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-right: 2px solid #7f786e;
+  background: transparent;
+}
+
+.fret-cell.open-fret {
+  background: var(--panel);
+  border-right: 5px solid #dfd6c4;
+}
+
+.fret-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--gauge, 1.5px);
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #ebe5da 0%, #9b9386 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bouzouki-board .fret-cell::before {
+  box-shadow: 0 2.4px 0 rgba(220, 210, 192, 0.6);
+}
+
+/* Octave courses (C, F on 4-course; D on 3-course): a thin, bright octave string beside the wound one */
+.bouzouki-board .fret-cell.octave-pair::before {
+  box-shadow: 0 3.2px 0 -0.45px rgba(246, 236, 214, 0.9);
+}
+
+.fret-cell:focus-visible {
+  outline-offset: -2px;
+  z-index: 3;
+}
+
+.fret-marker {
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 850;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.76);
+  transition: opacity 0.08s ease, transform 0.08s ease;
+  border: 1.5px solid transparent;
+}
+
+.fret-cell:hover .fret-marker {
+  opacity: 0.9;
+  transform: scale(0.95);
+  background: var(--control-hover);
+  color: #edf4fa;
+  border-color: var(--edge-hover);
+}
+
+.fret-cell.active .fret-marker {
+  opacity: 1;
+  transform: scale(1);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent-hi);
+  box-shadow: 0 0 10px rgba(131, 179, 255, 0.65);
+}
+
+.fret-cell.active.role-vocal .fret-marker {
+  background: var(--amber);
+  color: #2b1a03;
+  border-color: #ffe6bd;
+  box-shadow: 0 0 10px rgba(245, 185, 95, 0.6);
+}
+
+.fret-cell.active.role-accomp .fret-marker {
+  background: var(--accomp);
+  color: #082921;
+  border-color: #c2fff0;
+  box-shadow: 0 0 10px rgba(99, 223, 190, 0.55);
+}
+
+/* Piano keyboard visualization */
+.piano-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px clamp(8px, 1.5vw, 18px) 10px;
+  scrollbar-width: thin;
+}
+
+.piano-bed {
+  position: relative;
+  height: 104px;
+  min-width: 720px;
+  max-width: 1280px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.piano-key {
+  position: absolute;
+  top: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.white-key {
+  height: 100%;
+  background: linear-gradient(180deg, #f8f7f3 0%, #e9e6de 100%);
+  border: 1px solid #8c949c;
+  border-radius: 0 0 5px 5px;
+  color: #4b545c;
+  z-index: 1;
+  padding-bottom: 5px;
+}
+
+.white-key:hover {
+  background: #ffffff;
+}
+
+.black-key {
+  height: 62%;
+  background: linear-gradient(180deg, #2d3339 0%, #14171a 100%);
+  border: 1px solid #090c0f;
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  color: #d6dfe7;
+  z-index: 2;
+  padding-bottom: 4px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.42);
+}
+
+.black-key:hover {
+  background: linear-gradient(180deg, #3a424a 0%, #1e2328 100%);
+}
+
+.key-c-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #525a62; /* 5.6:1 on the key's #e9e6de */
+  pointer-events: none;
+}
+
+.piano-key:focus-visible {
+  outline-offset: -3px;
+}
+
+.white-key:focus-visible {
+  outline-color: var(--accent-fill);
+}
+
+.piano-key.active .key-c-label {
+  display: none;
+}
+
+.key-dot {
+  display: none;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 4px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.piano-key.active .key-dot {
+  display: inline-block;
+  background: rgba(11, 20, 27, 0.85);
+  color: #ffffff;
+}
+
+.white-key.active,
+.white-key.active.role-lead {
+  background: linear-gradient(180deg, #dbe9ff 0%, #83b3ff 100%);
+}
+
+.black-key.active,
+.black-key.active.role-lead {
+  background: linear-gradient(180deg, #83b3ff 0%, #507fcd 100%);
+}
+
+.white-key.active.role-vocal {
+  background: linear-gradient(180deg, #fff0d4 0%, #f5b95f 100%);
+}
+
+.black-key.active.role-vocal {
+  background: linear-gradient(180deg, #f5b95f 0%, #c98624 100%);
+}
+
+.white-key.active.role-accomp {
+  background: linear-gradient(180deg, #d2fcf0 0%, #63dfbe 100%);
+}
+
+.black-key.active.role-accomp {
+  background: linear-gradient(180deg, #63dfbe 0%, #2aa685 100%);
+}
+
+/* Unified bottom Practice & Transport Deck */
+.practice-deck {
+  background: var(--bar);
+  border-top: 1px solid var(--edge-strong);
+  padding: 8px clamp(10px, 1.8vw, 22px) max(9px, env(safe-area-inset-bottom));
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 -6px 24px light-dark(rgba(34, 40, 49, 0.1), rgba(0, 0, 0, 0.28));
+  z-index: 5;
+}
+
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.time-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.time-readout strong {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 760;
+}
+
+.wave {
+  flex: 1;
+  min-width: 72px;
+  position: relative;
+  height: 20px;
+}
+
+.wave canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wave input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.wave:focus-within {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bar-readout {
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+
+.deck-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 11px;
+}
+
+.deck-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.deck-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px light-dark(rgba(0, 71, 171, 0.35), rgba(0, 71, 171, 0.45));
+}
+
+.play:hover {
+  background: var(--accent-fill-hover);
+}
+
+.play svg {
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 2px;
+}
+
+.slider {
+  appearance: none;
+  display: block;
+  cursor: pointer;
+  --fill: 75%;
+  width: 62px;
+  height: 16px;
+  background: transparent;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 8px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--fill),
+    light-dark(#b9bec6, var(--edge-strong)) var(--fill)
+  );
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: -3px;
+}
+
+.slider::-moz-range-track {
+  background: light-dark(#b9bec6, var(--edge-strong));
+  height: 4px;
+  border-radius: 8px;
+}
+
+.slider::-moz-range-progress {
+  height: 4px;
+  background: var(--accent);
+}
+
+.slider::-moz-range-thumb {
+  background: var(--accent);
+  width: 10px;
+  height: 10px;
+  border: 0;
+}
+
+/* Segmented Audio Source Switcher (Sounds | YouTube) */
+.source-group {
+  background: var(--field);
+  border: 1px solid var(--edge-strong);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn.active {
+  background: light-dark(var(--accent-dim), var(--control-hover));
+  color: var(--accent);
+  box-shadow: 0 1px 3px light-dark(rgba(34, 40, 49, 0.18), rgba(0, 0, 0, 0.25));
+}
+
+#source-youtube.seg-btn.active {
+  background: light-dark(#fdecee, #381c21);
+  color: light-dark(#a3242f, #ffa5ad);
+}
+
+/* Tempo & Key controls */
+.tempo-group > .icon-button,
+.key-group > .icon-button {
+  border: 1px solid var(--edge-strong);
+  background: light-dark(var(--panel), var(--panel-alt));
+  border-radius: 6px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  color: var(--ink);
+}
+
+.bpm-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 0 7px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--edge-strong);
+}
+
+.bpm-box input {
+  color: var(--ink);
+  font-weight: 760;
+  text-align: right;
+  width: 3ch;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 0;
+}
+
+.bpm-box input::-webkit-inner-spin-button,
+.bpm-box input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.bpm-box span {
+  font-size: 9.5px;
+  font-weight: 750;
+  color: var(--muted);
+}
+
+.speed-chips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.speed-chips button {
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--edge-strong);
+  background: light-dark(var(--panel), var(--panel-alt));
+  color: light-dark(#454c55, #bccad6);
+  font-size: 11px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-chips button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+/* Selects & toggles */
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--field);
+  border: 1px solid var(--edge-strong);
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+.select-wrap > svg {
+  pointer-events: none;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: light-dark(#5d646e, #9cb0c0);
+}
+
+select {
+  appearance: none;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 660;
+  padding: 5px 24px 5px 9px;
+  line-height: 18px;
+}
+
+select option {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.compact-select select {
+  height: 28px;
+  padding: 0 23px 0 9px;
+}
+
+.icon-select {
+  min-width: 122px;
+}
+
+.icon-select .select-lead-icon {
+  position: absolute;
+  left: 8px;
+  color: var(--accent);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.icon-select select {
+  height: 28px;
+  padding: 0 23px 0 28px;
+}
+
+.mini-reset {
+  height: 28px;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 760;
+  color: var(--accent-hi);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+}
+
+.deck-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--edge-strong);
+  background: light-dark(var(--panel), var(--panel-alt));
+  color: light-dark(#393f49, #cbd8e4);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-toggle:hover {
+  background: var(--control-hover);
+  color: light-dark(var(--ink), #ffffff);
+}
+
+.deck-toggle.active {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+/* Score Library View */
+.library-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 clamp(14px, 3.5vw, 48px) 36px;
+}
+
+.library-container {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.library-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin: 26px 0 20px;
+  flex-wrap: wrap;
+}
+
+.library-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.library-head h2 {
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: -0.03em;
+  font-weight: 760;
+}
+
+.library-head p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.library-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.library-category-wrap {
+  min-width: 220px;
+  background: var(--panel);
+  border-color: light-dark(var(--edge-strong), var(--edge));
+  border-radius: 7px;
+}
+
+.library-category-wrap select {
+  padding: 8px 28px 8px 12px;
+  font-size: 12px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid light-dark(var(--edge-strong), var(--edge));
+  background: var(--panel);
+  border-radius: 7px;
+  padding: 8px 11px;
+  color: var(--muted);
+}
+
+.search input {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  width: 220px;
+  font-size: 12px;
+}
+
+.library-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 11px;
+  font-weight: 600;
+}
+
+.library-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  border-radius: 9px;
+  padding: 12px 14px;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.library-row:hover {
+  background: light-dark(#e7eaee, var(--panel-alt));
+}
+
+.library-row.current {
+  border-color: var(--accent-border);
+  background: var(--accent-soft-hover);
+}
+
+.library-cover {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  flex: none;
+}
+
+.library-cover img {
+  width: 100%;
+  border-radius: inherit;
+}
+
+.library-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.library-copy strong,
+.library-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-copy strong {
+  font-size: 14px;
+}
+
+.library-copy small {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.library-row > svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.library-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 28px;
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--edge-strong);
+  background: light-dark(var(--panel), var(--panel-alt));
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.secondary-button:hover {
+  background: var(--control-hover);
+  border-color: var(--edge-hover);
+}
+
+.empty {
+  color: var(--muted);
+  padding: 24px;
+  text-align: center;
+}
+
+/* Modals: Tuner, Sound/Vocal Settings, YouTube Picker, Print/PDF, Help */
+dialog {
+  border: 1px solid light-dark(var(--edge), var(--edge-strong));
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0;
+  width: min(460px, calc(100vw - 24px));
+  max-height: 86vh;
+  box-shadow: 0 22px 90px light-dark(rgba(34, 40, 49, 0.32), rgba(0, 0, 0, 0.55));
+}
+
+dialog:has(.yt-picker) {
+  width: min(540px, calc(100vw - 24px));
+}
+
+dialog::backdrop {
+  background: light-dark(rgba(34, 40, 49, 0.5), rgba(4, 9, 14, 0.76));
+}
+
+/* A rule of its own, not light-dark(): in WebViews before 122 a backdrop does not know the variables the
+   build makes of it. */
+:root[data-look="light"] dialog::backdrop {
+  background: rgba(34, 40, 49, 0.5);
+}
+
+/* The open app dialog is a column: its head, then the content, which scrolls in the height left. The
+   dialog's 86vh holds both with its borders, so neither the dialog nor the page scrolls a second time
+   (a content capped at 86vh − 58px left the dialog 2 px taller than that: a second scrollbar, and a Tab
+   stop that scrolled the dialog instead of the text). */
+#dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#dialog > .dialog-head {
+  flex: none;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.dialog-head h2 {
+  font-size: 16px;
+  font-weight: 760;
+}
+
+#dialog-content {
+  padding: 18px;
+  color: light-dark(#3f454f, #c4d1dc);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+
+#dialog-content p + p {
+  margin-top: 10px;
+}
+
+#dialog-content h3 {
+  font-size: 12px;
+  color: light-dark(var(--ink), #ffffff);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+kbd {
+  display: inline-block;
+  font: 650 11px Manrope, sans-serif;
+  color: light-dark(#323942, #d3e1e8);
+  background: light-dark(var(--panel-alt), var(--control-hover));
+  border: 1px solid light-dark(var(--edge-strong), var(--edge-hover));
+  border-radius: 4px;
+  padding: 1px 6px;
+  text-align: center;
+  width: max-content;
+}
+
+#dialog-content .credits {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  font-size: 11.5px;
+}
+
+.text-button {
+  color: var(--accent);
+  font-size: 12px;
+  padding: 5px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.credits-text {
+  white-space: pre-line;
+  font-size: 12px;
+}
+
+/* Mixer & Vocal Part Settings Modal */
+.vocal-setting-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid var(--edge-strong);
+}
+
+.vocal-setting-box strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.setting-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.vocal-setting-box .select-wrap {
+  min-width: 146px;
+  flex: none;
+}
+
+.mix-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 9px 0;
+}
+
+.mix-row .select-wrap {
+  min-width: 136px;
+  flex-shrink: 0;
+}
+
+/* Built-in Chromatic & Bouzouki Tuner Modal */
+.tuner-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tuner-top .select-wrap {
+  flex: 1;
+}
+
+.tuner-top select {
+  padding-block: 7px;
+}
+
+/* Dark in both looks (the tokens' rule at the top): the strobe and the lights need it. */
+.tuner-meter {
+  color-scheme: dark;
+  color: #d0d5db;
+  margin: 14px 0;
+  padding: 16px 14px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  text-align: center;
+}
+
+.tuner-note {
+  font-size: 44px;
+  font-weight: 850;
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner-note.in-tune {
+  color: var(--ok);
+  text-shadow: 0 0 18px rgba(99, 223, 190, 0.45);
+}
+
+.tuner-cents {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner-scale {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+  margin: 14px auto 10px;
+  max-width: 300px;
+  font-size: 10.5px;
+  line-height: 16px; /* rows of 16 + 6 + 10px: with the margins, the 56px Try again takes (below) */
+  color: var(--muted);
+}
+
+.tuner-scale span:first-child {
+  text-align: left;
+}
+
+.tuner-scale span:nth-child(3) {
+  text-align: right;
+}
+
+.tuner-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg); /* dark, so that the dimmed needle of a note no longer heard shows (3:1) */
+  border: 1px solid var(--edge-strong);
+  overflow: hidden;
+}
+
+.tuner-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ok);
+  opacity: 0.75;
+}
+
+.tuner-needle {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(245, 185, 95, 0.65);
+  transition: left 0.08s linear;
+}
+
+.tuner-needle.in-tune {
+  background: var(--ok);
+  box-shadow: 0 0 10px rgba(99, 223, 190, 0.85);
+}
+
+/* Two lines are kept for the status, so a hint line (\n, see tunerStatus) appearing and going
+   while the mic listens never moves the pegs below. A long message does not end on one word alone
+   where a better break exists (text-wrap: pretty). */
+.tuner-status {
+  font-size: 11.5px;
+  color: #b4c4d2;
+  line-height: 1.45;
+  white-space: pre-line;
+  text-wrap: pretty;
+  min-height: 2.9em;
+}
+
+.tuner-pegs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+/* Courses: one column per course, octave strings in the row below. Chromatic: 12 notes, 6 a row.
+   Strings: up to four in one row (violin, bass), six as two rows of three (guitar). */
+.tuner-pegs[data-kind="courses"],
+.tuner-pegs[data-kind="chromatic"],
+.tuner-pegs[data-kind="strings"] {
+  grid-template-columns: repeat(var(--peg-columns, 4), minmax(0, 1fr));
+}
+
+.tuner-pegs[data-kind="chromatic"] {
+  gap: 6px;
+}
+
+.tuner-peg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 8px;
+  border-radius: 8px;
+  background: var(--panel-alt);
+  border: 1px solid var(--edge-strong);
+  color: var(--ink);
+}
+
+.tuner-peg:hover {
+  background: light-dark(#dfe3e8, var(--control-hover));
+  border-color: var(--edge-hover);
+}
+
+.tuner-peg strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tuner-peg span {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner-peg.detected {
+  border-color: var(--amber-line);
+  background: light-dark(#fdf1dc, #2b2419);
+}
+
+.tuner-peg.locked,
+.tuner-peg[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent-hi);
+}
+
+/* YouTube video picker modal */
+.yt-search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.yt-search-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--field);
+  border: 1px solid var(--edge-strong);
+  border-radius: 7px;
+  padding: 7px 11px;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.yt-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.yt-result-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+}
+
+.yt-result-row:hover {
+  background: light-dark(#e7eaee, var(--panel-alt));
+  border-color: var(--edge-hover);
+}
+
+.yt-result-row.current {
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+}
+
+.yt-result-row img {
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex: none;
+  background: var(--well);
+}
+
+.yt-result-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.yt-result-copy strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.35;
+  /* Room for the accents of É and Å, which the margin takes back. None below: the tops of a third line would show in it. */
+  padding-top: 2px;
+  margin-top: -2px;
+  color: var(--ink);
+}
+
+.yt-result-copy small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Print / PDF options modal */
+.dialog-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Toast notification: just above the practice deck (main.js keeps --deck-h current), never in
+   the way of a tap. It stays rendered while empty so screen readers announce each message. */
+#toast {
+  position: fixed;
+  z-index: 20;
+  bottom: calc(var(--deck-h, 96px) + 12px);
+  /* Centred by its insets, not by left: 50%, so a long message may use up to 90% of a phone's
+     width instead of half of it. */
+  left: 12px;
+  right: 12px;
+  margin-inline: auto;
+  width: fit-content;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  background: var(--accent-dim);
+  color: var(--ink);
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 6px 24px light-dark(rgba(34, 40, 49, 0.25), rgba(0, 0, 0, 0.35));
+  max-width: min(90vw, 520px);
+  text-align: center;
+}
+
+#toast:empty {
+  opacity: 0;
+}
+
+/* ── Keyboard, focus and zoom (audit fixes) ── */
+/* First Tab stop: jumps straight to Play, past the toolbar and the score. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
+  font-size: 14px;
+  font-weight: 760;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+}
+
+/* Its shadow only once it is shown: waiting above the window, it smudged the top of the paper in focus
+   mode on phones. */
+.skip-link:focus {
+  transform: none;
+  box-shadow: 0 6px 22px light-dark(rgba(34, 40, 49, 0.35), #0009);
+}
+
+.skip-link:focus-visible {
+  outline: 2px solid light-dark(var(--accent-hi), #ffffff);
+  outline-offset: 2px;
+}
+
+/* The title block opens the library: a real button laid over it keeps the h1 a heading. */
+.piece-summary {
+  position: relative;
+}
+
+.piece-summary-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 7px;
+}
+
+/* The zoom level is also the "back to 100%" button. */
+.score-tools #zoom {
+  align-self: stretch;
+  padding: 0 5px;
+  border-radius: 6px;
+}
+
+.score-tools #zoom:hover {
+  background: light-dark(rgba(34, 40, 49, 0.08), #ffffff10);
+  color: light-dark(var(--ink), #ffffff);
+}
+
+/* ── Tuner and instrument visualizers (audit fixes) ── */
+/* Try again: under the status, only after a refused, missing, busy, silent or lost microphone (no mic
+   button). It takes the room of the needle's scale and of the note (and of the strobe and what goes with
+   it: strobe.css), which have nothing to show then, and the meter keeps the height it had as Try again
+   appeared (tunerMicStatus), with less padding at its foot. The row above the note stays where it was,
+   the message and Try again come right under it (on a short screen they need as little scroll as it
+   allows), and the room left over is under them. The line under the note goes to the meter's foot, right
+   above the pegs while the settings are closed (open, they lie between): a peg tapped names its reference
+   there (the line keeps its height, empty or not), in view with the peg wherever the two fit in the
+   dialog's view together, as they do at the default text size on every phone measured, upright or held
+   sideways, the settings closed. With larger text on a phone held sideways the lowest row of pegs does
+   not always fit with the line (568x320: the 4-course bouzouki's at 1.15x text, Chromatic's and
+   Guitar's too at 1.3x; 780x360: the bouzouki's at 1.3x); the peg shows the same name and pitch. So the
+   pegs below stay put with every message, in either display, measured on phones 320, 360 and 390px wide
+   with touch: at the default text size the longest, Android's silent one, takes six lines 320px wide and
+   leaves 107px of that room (Needle display; 221px in the Strobe display), and with 1.15x or 1.3x text it
+   takes up to eight lines and leaves 56px or more (Needle; 172px or more in Strobe).
+   Where the message or Try again is out of view (a phone held sideways, the pegs scrolled to), it is
+   scrolled into view as Try again appears, only as far as that takes, and both stay in view when the
+   phone is turned (showTunerRetry); once it goes, that scroll goes too. A change inside the meter
+   meanwhile (the row above the note taking a second line as a peg or Auto itself turns Auto to Manual
+   320px wide, a message of more or fewer lines) moves nothing outside it: nothing in the meter is the
+   browser's scroll anchor then (the rule below). The layout alone would hold too: without that rule the
+   anchoring would take the first box in view, in the page's order, which in the meter is the row above
+   the note (Auto, where the top of the view cuts the row) or else the line at the meter's foot, coming
+   before the message and Try again in that order, and neither moves. With the line under the note as
+   well, a box lower in the meter was the anchor, and the dialog followed the row's second line 38px,
+   the tapped peg jumping up from under the finger. */
+.tuner-meter.mic-trouble {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+
+/* While Try again shows, nothing in the meter is the anchor at all: neither its
+   boxes nor the lines in it only a screen reader hears, which are positioned absolutely and so taken as
+   anchors apart from the meter. With the rule on the meter alone, the line beside Auto (centred in the
+   row) was the anchor where the top of the view cut the row, and the dialog followed it 20px as the row
+   took its second line, Auto going up from under the finger. With neither this rule nor the dialog's
+   scroll put back as Try again goes (tunerMicStatus), Try again pressed after the user's own scroll on a
+   phone held sideways jumped the dialog towards the pegs (568x320, from about 70px to 217px in the
+   Needle display, 331px in the Strobe display). tuner.e2e reads the rule itself. */
+.tuner-meter.mic-trouble,
+.tuner-meter.mic-trouble * {
+  overflow-anchor: none;
+}
+
+.tuner-meter.mic-trouble .tuner-note,
+.tuner-meter.mic-trouble .tuner-scale {
+  display: none;
+}
+
+.tuner-meter.mic-trouble .tuner-cents {
+  order: 1; /* after Try again */
+  margin-top: auto; /* at the meter's foot, the room left over above it */
+}
+
+.tuner-meter.mic-trouble .tuner-status {
+  margin-top: 8px;
+}
+
+.tuner-retry {
+  align-self: center;
+  margin: 8px 0;
+  scroll-margin-block: 7px; /* its touch area (below) comes into view with it */
+}
+
+/* Touch screens: a 44px-tall target inside that room (the 30px inside the button's border, and 7px). */
+@media (pointer: coarse) {
+  .tuner-retry {
+    position: relative;
+  }
+
+  .tuner-retry::before {
+    content: "";
+    position: absolute;
+    inset: -7px -3px;
+  }
+}
+
+.tuner-refs-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+#dialog-content .tuner-refs-head h3 {
+  margin: 0 auto 0 0;
+  color: light-dark(#3b414a, #c9d6e2);
+  font-size: 11px;
+}
+
+.tuner-ref-settings {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tuner-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tuner-picker select {
+  padding: 3px 22px 3px 8px;
+}
+
+.tuner-picker .select-wrap > svg {
+  right: 6px;
+}
+
+.peg-detail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.4em;
+}
+
+.tuner-peg .peg-detail > span {
+  white-space: nowrap;
+}
+
+.tuner-peg.octave-string {
+  border-style: dashed;
+}
+
+.tuner-pegs[data-kind="chromatic"] .tuner-peg {
+  padding: 7px 2px;
+}
+
+.tuner-pegs[data-kind="chromatic"] .tuner-peg strong {
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .tuner-peg {
+    padding: 8px 4px;
+  }
+
+  /* A slimmer neck and keyboard on phones, so less of the board hides off to the side; the
+     board also scrolls itself to the notes being played (InstrumentVisualizer.followActive). */
+  .fretboard {
+    min-width: min-content;
+  }
+
+  .fret-numbers,
+  .fretboard-neck {
+    grid-template-columns: 40px 30px repeat(var(--frets, 24), minmax(24px, 1fr));
+  }
+
+  .string-label {
+    padding: 0 6px 0 2px;
+  }
+
+  .string-label small {
+    display: none;
+  }
+
+  .fret-numbers .nut-col {
+    font-size: 9px;
+  }
+
+  .fret-marker {
+    min-width: 18px;
+    padding: 0 3px;
+  }
+
+  .piano-bed {
+    min-width: 560px;
+  }
+
+  .key-dot {
+    padding: 2px;
+    font-size: 8.5px;
+  }
+}
+
+/* Twelve note pegs a row of six: on a phone the Hz value moves to the status line, and each
+   note keeps a 44px-tall touch target. */
+@media (max-width: 440px) {
+  .tuner-pegs[data-kind="chromatic"] .peg-detail {
+    display: none;
+  }
+
+  .tuner-pegs[data-kind="chromatic"] .tuner-peg {
+    min-height: 44px;
+  }
+}
+
+/* ── YouTube (audit fixes) ── */
+/* While a score's recording is being found, the player still holds the previous score's video:
+   keep its frame out of sight (the box keeps its size). */
+.youtube-dock.yt-empty #yt-mount {
+  visibility: hidden;
+}
+
+/* ── Deck, docks and responsive layout (audit fixes) ── */
+/* Every practice control stays in the bottom deck, on one screen, at every size:
+   - desktop (≥961px) and short landscape screens (≤500px tall): a timeline row with the sound and
+     view selects beside it, over a single row of controls;
+   - tablet (681–960px): the timeline over two control rows (split at .deck-break-tablet);
+   - phone (≤680px): the timeline over three control rows (split at .deck-break-phone).
+   Speed presets and the volume slider open in popovers where there is no room for them inline. */
+:root {
+  --yt-w: clamp(356px, 26vw, 448px); /* YouTube player width in the side panel */
+}
+
+.practice-deck {
+  --ctl: 28px; /* height of the deck's buttons, fields and selects */
+}
+
+.practice-deck .icon-button,
+.tempo-group > .icon-button,
+.key-group > .icon-button {
+  width: var(--ctl);
+  min-width: var(--ctl);
+  height: var(--ctl);
+}
+
+.bpm-box,
+.mini-reset,
+.deck-toggle,
+.speed-chips button,
+.practice-deck .compact-select select,
+.practice-deck .icon-select select {
+  height: var(--ctl);
+}
+
+.mini-reset {
+  min-width: var(--ctl);
+}
+
+.source-group {
+  padding: 1px;
+}
+
+.seg-btn {
+  height: calc(var(--ctl) - 4px);
+}
+
+/* A wider seek strip; it wins over neighbouring hit areas. */
+.wave input {
+  inset: -6px 0;
+  height: auto;
+  z-index: 1;
+}
+
+/* The volume slider's target is 24px tall (its track stays 4px). */
+.practice-deck .volume .slider {
+  height: 24px;
+}
+
+/* Deck popovers: laid out inline unless open (the UA styles any [popover] as a fixed box). */
+.deck-pop:not(:popover-open) {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background: none;
+}
+
+.deck-pop:popover-open,
+.topbar-more:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  height: auto;
+  padding: 8px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  background: var(--panel-alt);
+  color: var(--ink);
+  box-shadow: 0 12px 32px light-dark(rgba(34, 40, 49, 0.22), rgba(0, 0, 0, 0.5));
+  overflow: visible;
+}
+
+.deck-pop:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Hidden for the moment between opening and being placed beside its button (main.js). */
+.deck-pop.placing,
+.topbar-more.placing {
+  visibility: hidden;
+}
+
+.speed-chips.deck-pop:popover-open button {
+  height: 36px;
+  min-width: 54px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.volume.deck-pop:popover-open .icon-button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
+
+.volume.deck-pop:popover-open .slider {
+  display: block;
+  width: 150px;
+  height: 36px;
+}
+
+.volume.deck-pop:popover-open .slider::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+}
+
+/* Compact by default: speed presets behind the gauge button, an icon for Key. Wide windows show
+   the chips and the text labels instead. */
+.deck-label,
+#volume-btn,
+.focus-exit {
+  display: none;
+}
+
+/* Every :popover-open selector sits in a rule of its own: an engine without the Popover API drops
+   such a rule whole, so the panels stay inline (as main.js expects) and nothing else is lost. */
+.speed-chips:not(:popover-open) {
+  display: none;
+}
+
+/* No Popover API (Android System WebView before 114): no buttons that cannot open their panel; the
+   speed chips and the volume slider stay in the deck, and More's tools in the top bar. */
+@supports not selector(:popover-open) {
+  .practice-deck .speed-presets-btn,
+  .practice-deck #volume-btn,
+  .topbar .topbar-actions .more-btn {
+    display: none;
+  }
+}
+
+.deck-icon-label {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  margin-right: 1px;
+}
+
+@media (min-width: 1360px) and (min-height: 501px) {
+  .speed-chips:not(:popover-open) {
+    display: inline-flex;
+  }
+
+  .deck-label {
+    display: inline;
+  }
+
+  .speed-presets-btn,
+  .deck-icon-label {
+    display: none;
+  }
+}
+
+/* Loop, metronome and count-in keep their width while their labels change ("Loop 12–16", "3/4"):
+   an invisible sizer under each label reserves the widest text (for Loop, data-sizer holds the
+   widest loop name of the open score: "Loop 888–888" for a 224-bar score). */
+.toggle-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+#loop-btn-label::before,
+#metro-btn-label::before {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+#loop-btn-label::before {
+  content: attr(data-sizer) / "";
+}
+
+#metro-btn-label::before {
+  content: "Metro" / "";
+}
+
+/* Icon toggles where the row is short of room: the labels stay as the buttons' names. */
+@media (max-width: 799.98px), (min-width: 961px) and (max-width: 1199.98px), (orientation: landscape) and (max-height: 500px) {
+  .deck-toggle {
+    width: calc(var(--ctl) + 2px);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .deck-toggle .toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 799.98px), (orientation: landscape) and (max-height: 500px) {
+  .seg-btn {
+    width: calc(var(--ctl) + 4px);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .seg-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Desktop and short landscape: timeline + sound/view, then one row of controls. */
+@media (min-width: 961px), (orientation: landscape) and (max-height: 500px) {
+  .practice-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "timeline sv"
+      "controls controls";
+    align-items: center;
+    gap: 6px 16px;
+  }
+
+  .timeline-row {
+    grid-area: timeline;
+    min-width: 0;
+  }
+
+  .wave {
+    height: 24px;
+  }
+
+  .practice-deck > .sound-view-group {
+    grid-area: sv;
+  }
+
+  /* One row where it fits; a row too long for the window (a transposed key on a small phone on its
+     side, a control added later) wraps its last group onto a second row, never out of sight. */
+  .deck-controls {
+    grid-area: controls;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    min-width: 0;
+  }
+
+  .deck-controls > * {
+    flex: none;
+  }
+
+  .deck-break {
+    display: none;
+  }
+}
+
+/* Tablet: the timeline over two control rows. */
+@media (min-width: 681px) and (max-width: 960px) and (min-height: 501px), (min-width: 681px) and (max-width: 960px) and (orientation: portrait) {
+  .practice-deck {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 10px;
+  }
+
+  .timeline-row {
+    flex: 1 1 100%;
+  }
+
+  .deck-controls {
+    display: contents;
+  }
+
+  .deck-controls > .deck-group,
+  .practice-deck > .sound-view-group {
+    margin-top: 8px;
+  }
+
+  .deck-break-tablet {
+    display: block;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  .deck-break-phone {
+    display: none;
+  }
+}
+
+/* Phone: the timeline over three control rows. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  .practice-deck {
+    --ctl: 32px;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+  }
+
+  .timeline-row {
+    flex: 1 1 100%;
+  }
+
+  .deck-controls {
+    display: contents;
+  }
+
+  .deck-controls > .deck-group,
+  .practice-deck > .sound-view-group {
+    margin-top: 6px;
+  }
+
+  .deck-controls > .transport-group,
+  .deck-controls > .tempo-group,
+  .deck-controls > .focus-exit {
+    margin-top: 8px;
+  }
+
+  .deck-break-phone {
+    display: block;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  .deck-break-tablet {
+    display: none;
+  }
+
+  .deck-group {
+    gap: 4px;
+  }
+
+  .play {
+    width: 38px;
+    height: 38px;
+  }
+
+  #volume-btn {
+    display: inline-grid;
+  }
+
+  .volume:not(:popover-open) {
+    display: none;
+  }
+
+  .key-group .compact-select {
+    width: clamp(90px, 100vw - 266px, 150px);
+  }
+
+  .practice-deck > .sound-view-group {
+    flex: 1 1 150px;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .sound-view-group .select-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 180px;
+  }
+
+  .icon-select {
+    min-width: 0;
+  }
+}
+
+/* Short landscape screens (phones on their side): a compact top bar and score bar, one control row,
+   so a whole system of a voice-and-piano score fits above the deck. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-shell > .topbar {
+    min-height: 0;
+    padding-block: 3px;
+  }
+
+  .piece-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .piece-title-row,
+  .metadata {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .score-panel > .score-bar {
+    height: 26px;
+  }
+
+  .practice-deck {
+    --ctl: 30px;
+    padding: 4px clamp(8px, 1.8vw, 16px) max(3px, env(safe-area-inset-bottom));
+    row-gap: 4px;
+  }
+
+  .deck-controls {
+    gap: 6px 8px;
+  }
+
+  .deck-group {
+    gap: 4px;
+  }
+
+  .play {
+    width: 32px;
+    height: 32px;
+  }
+
+  #volume-btn {
+    display: inline-grid;
+  }
+
+  .volume:not(:popover-open) {
+    display: none;
+  }
+
+  .key-group .compact-select {
+    width: 108px;
+  }
+
+  .practice-deck .icon-select {
+    min-width: 0;
+    width: 118px;
+  }
+
+  .practice-deck > .sound-view-group .compact-select {
+    width: 124px; /* "4-ch Bouzouki" in full */
+  }
+
+  .instrument-dock {
+    max-height: 34vh;
+  }
+}
+
+/* The one-line title in the short top bar keeps a finger-sized target: 6px over and under its 22–24px
+   block fills the 36px bar without reaching past the top of the screen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .piece-summary-open {
+    inset: -6px 0;
+  }
+}
+
+/* Docks give way before the score and the deck: the score keeps a floor of 30% of the screen,
+   and the deck never shrinks. */
+.score-panel {
+  min-height: 30dvh;
+}
+
+.instrument-dock {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.inst-head {
+  flex: none;
+}
+
+.instrument-dock > .fretboard-scroll,
+.instrument-dock > .piano-scroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* At every size, while a recording is the source the visualizer says that it shows the score's
+   Sounds position (it does not follow the recording). */
+body.source-recording #instrument-dock .inst-title::after {
+  content: " · follows Sounds playback";
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Small screens show one dock body at a time: with the YouTube player open the visualizer keeps
+   only its header. */
+@media (max-width: 680px), (max-height: 560px) {
+  #youtube-dock:not([hidden]) ~ #instrument-dock > :not(.inst-head) {
+    display: none;
+  }
+
+  #youtube-dock:not([hidden]) ~ #instrument-dock > .inst-head {
+    border-bottom: 0;
+  }
+
+  /* The collapsed strip is one line: the title ellipsizes, and the notes/frets label switch goes
+     (it changes nothing while the board is hidden); Hide stays. */
+  #youtube-dock:not([hidden]) ~ #instrument-dock .inst-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #youtube-dock:not([hidden]) ~ #instrument-dock .inst-actions > :not(:last-child) {
+    display: none;
+  }
+
+  /* Compact boards (verify-layout-4): 20px strings and a 76px keyboard leave the score 20–30px. */
+  .fretboard-neck {
+    grid-template-rows: repeat(var(--strings, 4), 20px);
+  }
+
+  .piano-bed {
+    height: 76px;
+  }
+}
+
+/* YouTube recording: the player is at least 200×200 CSS px (the IFrame API minimum) and stays
+   visible while it plays. Tablets in portrait: a bottom dock with a 356×200 player. */
+.youtube-dock {
+  --yt-sel: 28px;
+  display: grid;
+  grid-template-columns: 356px minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    "video .       ."
+    "video status  status"
+    "video choice  actions"
+    "video channel channel"
+    "video .       .";
+  align-items: center;
+  /* No row gap: the player spans every row, so row gaps would be added to its height. */
+  gap: 0 14px;
+}
+
+.yt-info {
+  display: contents;
+}
+
+.yt-video-box {
+  grid-area: video;
+  width: 356px;
+  height: 200px;
+  border: 0;
+  box-shadow: 0 0 0 1px var(--edge-strong);
+}
+
+.yt-badge-row {
+  grid-area: status;
+}
+
+.yt-choice {
+  grid-area: choice;
+  margin-block: 4px;
+}
+
+.yt-choice select {
+  height: var(--yt-sel);
+}
+
+#yt-channel {
+  grid-area: channel;
+}
+
+.yt-actions {
+  grid-area: actions;
+}
+
+/* Tablets in portrait: the dock is exactly as tall as the player (a spanning item over fr rows
+   would otherwise make Chromium size the rows past it). */
+@media (min-width: 681px) and (max-width: 960px) and (orientation: portrait) {
+  .youtube-dock {
+    box-sizing: content-box;
+    height: 200px;
+  }
+}
+
+/* Desktop and landscape (every width: a phone on its side under 600px wide has no height for a
+   stacked 200px player and the deck): a side panel beside the score, so the player costs no score
+   height. */
+@media (min-width: 961px), (orientation: landscape) {
+  .studio-stage:has(> #youtube-dock:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(30dvh, 1fr) minmax(0, auto) auto;
+    grid-template-areas:
+      "score yt"
+      "inst  yt"
+      "deck  deck";
+  }
+
+  .studio-stage > .score-panel {
+    grid-area: score;
+  }
+
+  .studio-stage > #instrument-dock {
+    grid-area: inst;
+  }
+
+  .studio-stage > .practice-deck {
+    grid-area: deck;
+  }
+
+  .studio-stage > #youtube-dock {
+    grid-area: yt;
+    width: calc(var(--yt-w) + 24px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    grid-template-areas:
+      "video   video"
+      "status  status"
+      "choice  actions"
+      "channel channel";
+    align-content: start;
+    gap: 6px 8px;
+    padding: 12px;
+    border-top: 0;
+    border-left: 1px solid var(--edge);
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .studio-stage > #youtube-dock .yt-video-box {
+    width: 100%;
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: 16 / 9;
+  }
+
+  .studio-stage > #youtube-dock .yt-choice {
+    margin-block: 0;
+  }
+}
+
+/* Short landscape screens: no channel row, tighter spacing, so the panel fits beside the score at
+   390px tall without scrolling. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .studio-stage > #youtube-dock {
+    grid-template-areas:
+      "video  video"
+      "status status"
+      "choice actions";
+    gap: 4px 6px;
+    padding: 6px 10px;
+    width: calc(var(--yt-w) + 20px);
+  }
+
+  .studio-stage > #youtube-dock .yt-badge,
+  .studio-stage > #youtube-dock #yt-channel,
+  .studio-stage > #youtube-dock .yt-pick-label {
+    display: none;
+  }
+}
+
+/* Phones on their side under 600px wide (592×336, a 360×640dp phone with on-screen buttons): a
+   200×200 player (the IFrame API minimum; --yt-w covers the panel's 1px border too), so the score
+   keeps ~370px of width. A scrollbar there would narrow the player: the panel scrolls without one. */
+@media (orientation: landscape) and (max-width: 599px) {
+  :root {
+    --yt-w: 201px;
+  }
+
+  .studio-stage > #youtube-dock {
+    scrollbar-width: none;
+  }
+
+  .studio-stage > #youtube-dock .yt-video-box {
+    aspect-ratio: auto;
+    height: 200px;
+  }
+}
+
+/* 380px tall or less (740×360, 640×360): the status line leaves the panel for screen readers only
+   (a speed the deck shows too, or a problem the toast reports), so the player and the recording's
+   menu fit the panel's height. */
+@media (orientation: landscape) and (max-height: 380px) {
+  .studio-stage > #youtube-dock {
+    grid-template-areas:
+      "video  video"
+      "choice actions";
+    padding: 4px 8px;
+    width: calc(var(--yt-w) + 16px);
+  }
+
+  .studio-stage > #youtube-dock .yt-badge-row {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The recording menu's icon, shown only where the menu is an icon button (below). */
+.yt-choice-icon {
+  display: none;
+}
+
+/* 380px tall or less (667×375, 740×360, 732×336, 592×336, 568×320: phones on their side): a 200px
+   player leaves no room for the recording's menu under it above the deck's two rows (deck.css), so the
+   player is 200×200 and the menu, Search and Open on YouTube are a column of 36px icon buttons beside
+   it; the score keeps the rest of the width (412px at 667×375, where a 355×200 player left it 288px).
+   The opened menu still lists every recording by name. */
+@media (orientation: landscape) and (max-height: 380px) {
+  :root {
+    --yt-w: 243px; /* the player, a 6px gap, the 36px column and the panel's 1px border */
+  }
+
+  .studio-stage > #youtube-dock {
+    width: calc(var(--yt-w) + 12px);
+    grid-template-columns: 200px 36px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "video choice"
+      "video actions"
+      "video .";
+    gap: 6px;
+    padding: 2px 6px;
+    scrollbar-width: none;
+  }
+
+  .studio-stage > #youtube-dock .yt-video-box {
+    width: 200px;
+    height: 200px;
+    min-height: 200px;
+    aspect-ratio: auto;
+  }
+
+  .studio-stage > #youtube-dock .yt-choice {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The select stays the control (its name and the chosen recording are still announced); only its
+     text is hidden behind the icon. */
+  .studio-stage > #youtube-dock .yt-choice select {
+    width: 100%;
+    height: 100%;
+    margin-block: 0;
+    padding: 0;
+    color: transparent;
+  }
+
+  .studio-stage > #youtube-dock .yt-choice > svg {
+    display: none;
+  }
+
+  .studio-stage > #youtube-dock .yt-choice-icon {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: light-dark(#3d434c, #c6d4e0);
+    pointer-events: none;
+  }
+
+  .studio-stage > #youtube-dock .yt-choice:has(select:disabled) .yt-choice-icon {
+    color: var(--muted);
+  }
+
+  .studio-stage > #youtube-dock .yt-actions {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .studio-stage > #youtube-dock #yt-pick,
+  .studio-stage > #youtube-dock #yt-external {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+  }
+}
+
+/* Phones in portrait: the player full width, the recording's menu and actions below it. */
+@media (max-width: 680px) and (orientation: portrait) {
+  .youtube-dock {
+    --yt-sel: 30px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    grid-template-areas:
+      "video  video"
+      "status status"
+      "choice actions";
+    gap: 3px 6px;
+    padding: 0 8px 4px;
+  }
+
+  .yt-video-box {
+    width: auto;
+    height: 200px;
+    margin: 0 -8px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .yt-choice {
+    margin-block: 0;
+  }
+
+  #yt-status {
+    line-height: 13px;
+    padding-bottom: 2px; /* for the tails of g, j and p, as in .score-hint */
+    margin-bottom: -2px;
+  }
+
+  .yt-badge,
+  #yt-channel,
+  .yt-pick-label {
+    display: none;
+  }
+
+  .yt-actions {
+    gap: 4px;
+  }
+
+  #yt-pick,
+  #yt-external {
+    width: var(--yt-sel);
+    min-width: var(--yt-sel);
+    height: var(--yt-sel);
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+  }
+}
+
+/* A stacked player cannot shrink (it must stay 200px tall), so no 30% score floor then: the deck is
+   never pushed off screen. From 500px tall (the smallest desktop window) the score bar's tools
+   stay reachable; a docked visualizer strip gives way first. */
+@media (max-width: 960px) and (orientation: portrait) {
+  .studio-stage:has(> #youtube-dock:not([hidden])) > .score-panel {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 960px) and (orientation: portrait) and (min-height: 500px) {
+  .studio-stage:has(> #youtube-dock:not([hidden])) > .score-panel {
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 960px) and (orientation: portrait) {
+
+  /* Messages float above a docked player, never over it (main.js measures the docks). */
+  body:has(#youtube-dock:not([hidden])) #toast {
+    bottom: calc(var(--deck-h, 96px) + var(--inst-h, 0px) + var(--yt-h, 0px) + 12px);
+  }
+}
+
+/* Beside a side panel (the player; on a short screen also the visualizer) messages are centred
+   over the score, clear of the recording's menu. */
+@media (min-width: 961px), (orientation: landscape) {
+  body:has(#youtube-dock:not([hidden])) #toast {
+    right: calc(var(--yt-w) + 36px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  body:not(.focus-mode):has(#youtube-dock[hidden] ~ #instrument-dock:not([hidden])) #toast {
+    right: calc(var(--inst-w) + 12px);
+  }
+}
+
+/* Focus mode on phones: only the timeline and the transport (and a YouTube player) stay. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  body.focus-mode .score-bar,
+  body.focus-mode .deck-controls > :not(.transport-group, .focus-exit),
+  body.focus-mode .practice-deck > .sound-view-group {
+    display: none;
+  }
+
+  body.focus-mode .focus-exit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-dim);
+    color: var(--accent-hi);
+    font-size: 12px;
+    font-weight: 760;
+  }
+}
+
+/* Top bar on narrow phones: Tuner, Print, Part sounds, Settings and the guide move into a "More" menu. */
+.more-btn,
+.topbar-more .more-label {
+  display: none;
+}
+
+@media (min-width: 481px) {
+  .topbar-more:not(:popover-open) {
+    display: contents;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-actions .more-btn {
+    display: inline-grid;
+  }
+
+  .topbar-more:popover-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px;
+    min-width: 200px;
+  }
+
+  .topbar-more:popover-open > button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: auto;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 680;
+  }
+
+  .topbar-more:popover-open > button:hover {
+    background: light-dark(rgba(34, 40, 49, 0.08), #ffffff10);
+  }
+
+  .topbar-more:popover-open .tool-pill span,
+  .topbar-more:popover-open .more-label {
+    display: inline;
+  }
+}
+
+/* Touch screens: 32px controls with larger invisible hit areas, so the deck does not grow. */
+@media (pointer: coarse) {
+  .practice-deck {
+    --ctl: 32px;
+  }
+
+  .practice-deck button,
+  .topbar-actions button,
+  .topbar .brand-btn,
+  .score-tools button,
+  .youtube-dock button,
+  .youtube-dock a.icon-button,
+  .inst-chip,
+  .bpm-box {
+    position: relative;
+  }
+
+  .practice-deck button:not(.play)::before,
+  .topbar-actions button::before,
+  .topbar .brand-btn::before,
+  .score-tools button::before,
+  .youtube-dock button::before,
+  .youtube-dock a.icon-button::before,
+  .bpm-box::before {
+    content: "";
+    position: absolute;
+    inset: -4px -3px;
+  }
+
+  /* The tempo field stays above its box's hit area, so a tap on the digits still places the caret
+     (a tap on the rest of the box focuses it through the label). */
+  .bpm-box input {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Dock chips: the dock clips its overflow (so it can shrink), so the header itself is tall
+     enough for 33px targets. */
+  .instrument-dock > .inst-head {
+    padding-block: 6px;
+  }
+
+  .inst-chip::before {
+    content: "";
+    position: absolute;
+    inset: -6px -3px;
+  }
+
+  .practice-deck .select-wrap select {
+    height: calc(var(--ctl) + 8px);
+    margin-block: -4px;
+  }
+
+  .yt-choice select {
+    height: calc(var(--yt-sel) + 8px);
+    margin-block: -4px;
+  }
+
+  .score-tools {
+    gap: 4px;
+  }
+
+  .score-tools .icon-button {
+    min-width: 32px;
+  }
+
+  /* The score bar's 25px tools get 37–39px-tall targets that reach into the top bar's bottom edge
+     and the paper's top margin; the bar sits above both so they are not covered there. */
+  .score-panel > .score-bar {
+    position: relative;
+    z-index: 7;
+  }
+
+  .score-tools button::before {
+    inset: -4px -2px -10px;
+  }
+
+  /* The inline volume slider (tablets) is a full-height strip with a bigger thumb. */
+  .practice-deck .volume .slider {
+    height: var(--ctl);
+  }
+
+  .practice-deck .volume .slider::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+  }
+}
+
+/* Short landscape touch screens: 30px controls; the gap between the deck's two rows is as wide as
+   the selects' extra hit areas, so a select's target never covers one in the other row. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .practice-deck {
+    --ctl: 30px;
+    row-gap: 6px;
+  }
+
+  .practice-deck .select-wrap select {
+    height: calc(var(--ctl) + 6px);
+    margin-block: -3px;
+  }
+
+  /* Play is drawn at 32px and the Sounds/YouTube segments at 26px here: 38px and 36px targets. */
+  .practice-deck .play::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+  }
+
+  .practice-deck .source-group .seg-btn::before {
+    inset: -5px -2px;
+  }
+}
+
+/* Where the row has room (from 800px wide), 6px between a group's buttons: 36px-wide targets. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 800px) {
+  .deck-controls > .deck-group:not(.source-group) {
+    gap: 6px;
+  }
+}
+
+/* Phones on their side under 800px wide (740×360, 732×336, 667×375, 592×336): tighter groups in the
+   deck's second row (deck.css). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 799.98px) {
+  /* The title takes the room of the ensemble, of which a letter or two fitted beside it. (Without
+     sheet music that line says what plays, sessions.css.) */
+  body:not(.scoreless) .metadata > :is(#ensemble, #ensemble + i) {
+    display: none;
+  }
+
+  .practice-deck {
+    padding-inline: 6px;
+  }
+
+  .deck-controls {
+    gap: 6px;
+  }
+
+  .deck-controls > .deck-group:not(.source-group) {
+    gap: 3px;
+  }
+
+  .deck-toggle {
+    width: var(--ctl);
+  }
+
+  .bpm-box {
+    padding-inline: 5px;
+  }
+
+  .key-group .deck-icon-label {
+    display: none;
+  }
+
+  /* Transposed: the key's "0" chip sits close to the key's menu (deck.css sizes the menu). */
+  .key-group:has(> #transpose-reset:not([hidden])) {
+    gap: 2px;
+  }
+
+  .key-group > .mini-reset {
+    min-width: 26px;
+    padding-inline: 4px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 719px) {
+  .deck-controls:has(#transpose-reset:not([hidden])) {
+    column-gap: 4px;
+  }
+}
+
+/* While a recording plays (YouTube, or any source other than the score's Sounds), phones drop the
+   controls that only shape the sampled playback (Metro and Count-in are disabled then, the Lead
+   sound changes nothing heard): their room goes to the score and the player. Loop works on every
+   source: timeline.css gives its group back with Loop and Clear only. On a phone in portrait key,
+   source and view then share one row; on its side the controls fit one row. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  body.source-recording .deck-controls > .rhythm-group,
+  body.source-recording .practice-deck > .sound-view-group > .synth-only {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  body.source-recording .key-group + .deck-break-phone,
+  body.source-recording .key-group .deck-icon-label {
+    display: none;
+  }
+
+  body.source-recording .key-group .compact-select {
+    width: clamp(90px, 100vw - 290px, 120px);
+  }
+
+  body.source-recording .practice-deck > .sound-view-group {
+    flex-basis: 84px;
+  }
+
+  /* Transposed, the key's "0" reset joins that row: tighter gaps keep it one row from 375px up
+     (narrower phones give the view a row of its own). */
+  body.source-recording .practice-deck:has(#transpose-reset:not([hidden])) {
+    column-gap: 4px;
+  }
+
+  body.source-recording .key-group:has(#transpose-reset:not([hidden])) {
+    gap: 2px;
+  }
+
+  body.source-recording .key-group > .mini-reset {
+    min-width: 26px;
+    padding-inline: 4px;
+  }
+}
+
+/* Short landscape screens: the visualizer sits beside the score as tall as it (a board under the
+   score left it less than one system at 844×390); with the YouTube player open it is the one-line
+   strip under the score instead (one dock body at a time, above). */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --inst-w: clamp(260px, 44vw, 440px);
+  }
+
+  .studio-stage:has(> #youtube-dock[hidden]):has(> #instrument-dock:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "score inst"
+      "deck  deck";
+  }
+
+  .studio-stage > #youtube-dock[hidden] ~ #instrument-dock {
+    width: var(--inst-w);
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--edge);
+  }
+
+  .studio-stage > #youtube-dock[hidden] ~ #instrument-dock > :not(.inst-head) {
+    margin-block: auto;
+  }
+
+  /* The column's header stays one line (the title ellipsizes), so a six-string neck fits under it
+     at 592×336. */
+  .studio-stage > #youtube-dock[hidden] ~ #instrument-dock .inst-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-stage > #youtube-dock[hidden] ~ #instrument-dock .inst-chip {
+    white-space: nowrap;
+  }
+
+  /* A top bar as tall as its 30px buttons. */
+  .brand-btn {
+    padding-block: 1px;
+  }
+
+  .app-shell > .topbar .tool-pill,
+  .app-shell > .topbar .topbar-actions .icon-button {
+    height: 30px;
+  }
+}
+
+/* Phones under 350px wide (Android's larger display sizes turn 360dp into ~320–340px): tighter
+   groups, so the deck keeps three control rows. */
+@media (max-width: 349px) {
+  .practice-deck {
+    padding-inline: 6px;
+    column-gap: 6px;
+  }
+
+  .practice-deck .deck-group {
+    gap: 2px;
+  }
+
+  .practice-deck .play {
+    width: 34px;
+    height: 34px;
+  }
+
+  .practice-deck .bpm-box {
+    padding-inline: 5px;
+  }
+
+  .key-group .deck-icon-label {
+    display: none;
+  }
+
+  body.source-recording .key-group .compact-select {
+    width: 80px;
+  }
+}
+
+/* ── Part routing and sounds (audit fixes) ── */
+/* In a song whose Lead is the vocal staff (a voice over a bass-clef piano), the deck's Lead sound control
+   plays the singer. A small tag set into its top border says so (main.js sets data-plays), visible on
+   touch screens, which show no tooltip. Positioned absolutely, so the deck's layout does not move. */
+.practice-deck .icon-select[data-plays]::after {
+  content: attr(data-plays);
+  content: attr(data-plays) / ""; /* the select's aria-label already names the staff */
+  position: absolute;
+  top: -6px;
+  left: 7px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--bar); /* the deck's own background, so the border looks notched */
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 760;
+  line-height: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .brand-name,
+  .nav-divider {
+    display: none;
+  }
+
+  .topbar-actions .tool-pill span {
+    display: none;
+  }
+
+  .topbar-actions .tool-pill {
+    padding: 0;
+    width: 32px;
+  }
+
+  .deck-label {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    min-height: 44px;
+    padding: 4px 10px;
+    gap: 6px;
+  }
+
+  .topbar-left {
+    gap: 6px;
+  }
+
+  .piece-summary {
+    padding: 2px 4px;
+  }
+
+  .piece-title-row h1 {
+    font-size: 14px;
+  }
+
+  .metadata {
+    font-size: 10.5px;
+    gap: 5px;
+  }
+
+  .metadata #measure-count,
+  .metadata i:last-of-type {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+  }
+
+  .topbar-actions .tool-pill,
+  .topbar-actions .icon-button {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .score-bar {
+    height: 28px;
+    padding: 0 10px;
+  }
+
+  .score-hint {
+    font-size: 10.5px;
+  }
+
+  /* The deck and the docks on phones: see "Deck, docks and responsive layout". */
+  .timeline-row {
+    gap: 8px;
+  }
+
+  .time-readout,
+  .bar-readout {
+    font-size: 10.5px;
+  }
+
+  .vocal-setting-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .library-head {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    margin: 18px 0 14px;
+  }
+
+  .library-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .library-category-wrap,
+  .library-filters .search input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean full-page score printing & Save as PDF */
+@media print {
+  :root,
+  :root[data-look] {
+    color-scheme: light;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Prepared print pages (ScoreView.preparePrint) replace the whole app. */
+  body.print-ready > #app {
+    display: none !important;
+  }
+
+  /* Fallback: print the on-screen engraving when no pages were prepared. */
+  body:not(.print-ready) #app,
+  body:not(.print-ready) .app-shell,
+  body:not(.print-ready) .studio-stage,
+  body:not(.print-ready) .score-panel,
+  body:not(.print-ready) .paper-scroll,
+  body:not(.print-ready) .paper-scroll #paper {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

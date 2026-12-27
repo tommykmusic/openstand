@@ -1,0 +1,23 @@
+<resources>
+    <!-- The two looks around the page (PracticeActivity.showLook). Android must not darken the light one
+         itself (forceDarkAllowed): Settings chooses. -->
+    <style name="LightLook" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background_light_look</item>
+        <item name="android:statusBarColor">@color/background_light_look</item>
+        <item name="android:navigationBarColor">@color/background_light_look</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="DarkLook" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background_dark_look</item>
+        <item name="android:statusBarColor">@color/background_dark_look</item>
+        <item name="android:navigationBarColor">@color/background_dark_look</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <!-- Until the activity has set its own: the launch screen, by the tablet's setting (values-night), and
+         from Android 12 on by the choice in Settings. -->
+    <style name="LaunchLook" parent="LightLook"/>
+</resources>

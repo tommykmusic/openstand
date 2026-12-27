@@ -1,0 +1,107 @@
+/* The keyboard shortcuts sheet (src/practice/ui/shortcut-sheet.js) in the app's dialog: the keys in
+   a column of their own and what they do beside them, the groups in two columns on wide screens. A
+   key that does not work on the source that plays is dimmed, with why in amber. */
+#dialog:has(.shortcut-sheet) {
+  width: min(540px, calc(100vw - 24px));
+}
+
+.shortcut-sheet:focus {
+  outline: none; /* focused when it opens, so that the arrow keys scroll it */
+}
+
+/* Opened from the keyboard, the box that scrolls the sheet shows that it has the focus: a ring inside
+   its edges, which stays in view as the sheet scrolls (WCAG 2.4.7). */
+#dialog-content:has(> .shortcut-sheet:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+#dialog-content .shortcut-intro {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.shortcut-group + .shortcut-group {
+  margin-top: 16px;
+}
+
+#dialog-content .shortcut-group h3 {
+  margin: 0 0 6px;
+}
+
+.shortcut-group dl {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.shortcut-row {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.shortcut-row dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 5px;
+  min-width: 0;
+}
+
+.shortcut-row dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.shortcut-or {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.shortcut-row.is-off dd {
+  color: var(--muted);
+}
+
+/* Dimmed by colour, not opacity, so the key still reads at 4.5:1 or more (5.2:1). */
+.shortcut-row.is-off kbd {
+  color: var(--muted);
+  background: var(--panel-alt);
+  border-color: var(--edge);
+}
+
+.shortcut-why {
+  display: inline-block;
+  color: var(--amber-ink);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+/* Wide screens: the groups side by side in two columns. */
+@media (min-width: 900px) {
+  #dialog:has(.shortcut-sheet) {
+    width: min(880px, calc(100vw - 48px));
+  }
+
+  .shortcut-sheet {
+    column-count: 2;
+    column-gap: 32px;
+  }
+
+  #dialog-content .shortcut-intro {
+    column-span: all;
+  }
+
+  .shortcut-group {
+    break-inside: avoid;
+  }
+}
+
+/* Short screens (a phone on its side): the sheet takes the height there is (its content scrolls in
+   what the head leaves, as in every dialog: style.css). */
+@media (max-height: 500px) {
+  #dialog:has(.shortcut-sheet) {
+    max-height: calc(100dvh - 16px);
+  }
+}

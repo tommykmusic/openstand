@@ -1,0 +1,617 @@
+/* The tuner's strobe, readout, lamps, level meter, settings and full screen (showTuner in main.js,
+   src/practice/ui/strobe-view.js and tuner-controls.js). The needle and the pegs keep their rules in
+   style.css. */
+
+/* The lines only a screen reader hears (.openstand-vh, positioned absolutely) are placed in the tuner,
+   so they scroll and clip with the dialog's content. Placed in the dialog itself, they would stand
+   below the content's end and give the whole dialog a scroll of its own on a small screen. */
+.tuner-modal {
+  position: relative;
+}
+
+/* Needle or Strobe, beside the preset; the gear opens the settings. The preset's menu is never narrower
+   than its longest name: where the row has no room for all three (a phone), Needle or Strobe and the
+   gear go together to a line of their own under it, at its end. */
+.tuner-top {
+  flex-wrap: wrap;
+}
+
+.tuner-top .select-wrap {
+  flex: 1 0 auto;
+}
+
+.tuner-top-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.tuner-modes {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid light-dark(var(--edge-strong), var(--edge));
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tuner-modes button {
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tuner-modes button + button {
+  border-left: 1px solid light-dark(var(--edge-strong), var(--edge));
+}
+
+.tuner-modes button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* The focus ring inside the button: the group's rounded clip cuts off whatever is drawn outside it. */
+.tuner-modes button:focus-visible {
+  outline-offset: -3px;
+}
+
+.tuner-settings-btn[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+/* Auto or Manual, Concert A, the transposition, the temperament's tag and full screen. */
+.tuner-info {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  margin: -6px -4px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner-auto {
+  padding: 3px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Manual. The button names the mode in use, so it has no pressed state to style. */
+.tuner-auto.manual {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.tuner-temper-tag:empty {
+  display: none;
+}
+
+.tuner-temper-tag {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--panel-alt);
+  color: #c9d6e2;
+}
+
+.tuner-full {
+  margin-left: auto;
+}
+
+/* With the microphone in trouble (style.css), full screen has no room for the message and Try again,
+   and tunerMicStatus leaves it: its button goes meanwhile, out of reach of a tap and of the focus. Where
+   it had a line of its own (a phone 320px wide) no blank line is left, and the row keeps the height the
+   button gives it with a mouse (30px, the row's tallest part there), so nothing else in it moves. */
+.tuner-meter.mic-trouble .tuner-full {
+  display: none;
+}
+
+.tuner-meter.mic-trouble .tuner-info {
+  min-height: 30px;
+}
+
+/* A value that changes by dragging across it (left lowers, right raises), or with the arrow keys. The
+   drag goes only across, so a swipe up or down that starts on it still scrolls the dialog. */
+.tuner-drag {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border-bottom: 1px dashed var(--edge-hover);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tuner-drag:hover,
+.tuner-drag.dragging {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.tuner-note.tuner-drag {
+  display: inline-block;
+  border-bottom-color: var(--amber);
+  color: var(--amber);
+}
+
+/* Manual's note is amber, but mint in tune, as in Auto. */
+.tuner-note.tuner-drag.in-tune {
+  color: var(--ok);
+}
+
+/* The note between its two lamps: a lamp lights only while the note is more than 10 cents off. The
+   note never breaks over two lines: where the line is short of room (a phone, with Manual's steps) its
+   type gets smaller, and the lamps keep their size. --beside is the room the lamps and gaps take. */
+.tuner-noteline {
+  --lamp: 30px;
+  --note-size: 44px;
+  --beside: calc(2 * var(--lamp) + 2 * 18px);
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+/* Chromatic's Manual note also steps a semitone down or up at a tap, with the buttons beside it; the
+   line closes up for them, to leave the note as much room as a phone 320 px wide allows. */
+.tuner-noteline:has(> .tuner-step:not([hidden])) {
+  --beside: calc(2 * var(--lamp) + 2 * 24px + 4 * 4px);
+  gap: 4px;
+}
+
+.tuner-step {
+  min-width: 24px;
+}
+
+.tuner-noteline .tuner-note {
+  font-size: var(--note-size);
+  white-space: nowrap;
+}
+
+/* The widest name ("C♯4") is under 1.8 em across, and Manual's note has 6 px of padding each side. */
+@supports (width: 1cqi) {
+  .tuner-noteline .tuner-note {
+    font-size: min(var(--note-size), (100cqi - var(--beside) - 12px) / 1.8);
+  }
+}
+
+/* With the microphone in trouble no note is heard: the whole line goes, its lamps and Manual's steps
+   with the note (style.css hides only the note), and leaves its room to the message. */
+.tuner-meter.mic-trouble .tuner-noteline {
+  display: none;
+}
+
+/* No note: the line under it is empty (Concert A shows in the row above) but keeps its height, so the
+   needle's scale and the pegs stay put. */
+.tuner-cents:empty::before {
+  content: "\00a0";
+}
+
+.tuner-lamp {
+  flex: none;
+  width: var(--lamp, 30px);
+  height: var(--lamp, 30px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--edge-hover);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+
+.tuner-lamp.lit {
+  color: #1b1204;
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 12px rgba(245, 185, 95, 0.6);
+}
+
+/* The strobe: in Strobe display it takes the needle's place. Its canvas paints the lanes and the
+   background colour between them; the meter's panel shows at its outer corners. Nothing light is
+   behind the canvas, so no edge of a light background can show round the lanes as a frame. The corners
+   are the lanes' own (LANE_RADIUS in strobe-view.js), for the message shown over the strobe when it
+   cannot run. */
+.tuner-strobe,
+.tuner-readout {
+  display: none;
+}
+
+.tuner-meter[data-mode="strobe"] .tuner-scale,
+.tuner-meter[data-mode="strobe"] .tuner-cents {
+  display: none;
+}
+
+.tuner-meter[data-mode="strobe"] .tuner-strobe {
+  display: block;
+  position: relative;
+  margin: 10px auto 6px;
+  max-width: 340px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.tuner-strobe canvas {
+  display: block;
+  width: 100%;
+  height: 118px;
+}
+
+.tuner-strobe-off {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: #c9d6e2;
+  background: rgba(26, 32, 40, 0.86);
+}
+
+.tuner-strobe-off[hidden] {
+  display: none;
+}
+
+/* The readout under the strobe: tap it for cents, hertz or the MIDI note. */
+.tuner-meter[data-mode="strobe"] .tuner-readout {
+  display: inline-block;
+  margin: 2px auto 4px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.tuner-readout:hover {
+  background: var(--panel-alt);
+}
+
+.tuner-readout.in-tune {
+  color: var(--ok);
+}
+
+/* The note is no longer heard (markTunerUnheard in main.js), so its number may be old: all the meter says
+   about it goes dim, the green of a note in tune with it, and the glow goes out. Both lamps do, lit or not:
+   in a high-contrast theme the two look alike, and the bright one would seem lit. It can still be read: the
+   large type keeps a contrast of 3:1 with the panel, and the small lines, which dim less, 4.5:1. Only going
+   dim is a fade: a new note is bright at once. */
+.tuner-meter.unheard .tuner-note,
+.tuner-meter.unheard .tuner-lamp,
+.tuner-meter.unheard .tuner-readout > span,
+.tuner-meter.unheard .tuner-needle {
+  opacity: 0.5;
+  box-shadow: none;
+  text-shadow: none;
+  transition:
+    left 0.08s linear,
+    opacity 0.2s;
+}
+
+.tuner-meter.unheard .tuner-cents,
+.tuner-meter.unheard .tuner-status.reading {
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+/* With the microphone in trouble the Strobe display shows what the Needle display shows: the message
+   and Try again in the room the meter keeps (style.css). The strobe, which idles then, and the readout
+   go. The line under the note comes back, at the meter's foot, right above the pegs while the settings
+   are closed (open, they lie between; style.css): a peg tapped names its reference there, in view with
+   the peg where the two fit in the view together. */
+.tuner-meter[data-mode="strobe"].mic-trouble .tuner-strobe,
+.tuner-meter[data-mode="strobe"].mic-trouble .tuner-readout {
+  display: none;
+}
+
+.tuner-meter[data-mode="strobe"].mic-trouble .tuner-cents {
+  display: block;
+}
+
+/* The level meter and the input's switches. */
+.tuner-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/* With the microphone in trouble they have nothing to work on, and leave their room to the message. */
+.tuner-meter.mic-trouble .tuner-input {
+  display: none;
+}
+
+.tuner-level {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--well);
+}
+
+.tuner-level i {
+  width: 7px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: var(--panel-alt);
+}
+
+.tuner-level i.on {
+  background: var(--ok);
+}
+
+/* The top four lights (above −20 dBFS) are amber. Only a peak that clips (CLIP_LEVEL in tuner.js)
+   shows red: the last light, and a ring round the meter, which says it without colour. Both hold for
+   a second after the last such peak (CLIP_HOLD_MS), long enough to be seen. */
+.tuner-level i:nth-child(n + 9).on {
+  background: var(--amber);
+}
+
+.tuner-level.clipped {
+  box-shadow: 0 0 0 2px var(--danger);
+}
+
+.tuner-level.clipped i:last-child {
+  background: var(--danger);
+}
+
+.tuner-toggle {
+  font-size: 11.5px;
+}
+
+.tuner-toggle[aria-pressed="true"] {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.tuner-toggle.learning {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+/* The status keeps the room its line for no note needs (data-idle, set by showTunerFine): on a phone
+   that line takes three lines, one more than style.css keeps, and the pegs below would jump each time a
+   note starts or ends. An unseen copy of it stands behind the status and takes no width. */
+.tuner-status {
+  display: flow-root;
+}
+
+.tuner-status::before {
+  content: attr(data-idle);
+  float: left;
+  width: 100%;
+  margin-right: -100%;
+  visibility: hidden;
+}
+
+/* Full screen: the note with the strobe and its readout (in the Needle display, the needle and its line)
+   fill the screen. The meter keeps its own panel and text colours; only the strobe's own area takes the
+   background colour chosen, so no choice of colour can make the note, the readout or the way out hard to
+   read. The lines a screen reader hears (.openstand-vh) stay, unseen: what the tuner says in full screen
+   is still heard. */
+.tuner-meter.full {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2vh;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.tuner-meter.full > :not(.tuner-noteline, .tuner-strobe, .tuner-readout, .tuner-scale, .tuner-cents, .tuner-info, .openstand-vh) {
+  display: none;
+}
+
+.tuner-meter.full .tuner-info > :not(.tuner-full) {
+  display: none;
+}
+
+.tuner-meter.full .tuner-info {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 1; /* over a wide note's name or lamp: gone dim (.unheard), they would cover the way out */
+  margin: 0;
+}
+
+/* Its type follows the smaller of the screen's height and width, so on a phone held upright the note
+   line and the readout still fit across it on one line. */
+.tuner-meter.full .tuner-noteline {
+  --lamp: clamp(24px, min(8vh, 11vw), 56px);
+  --note-size: clamp(32px, min(16vh, 22vw), 120px);
+}
+
+.tuner-meter.full .tuner-lamp {
+  font-size: clamp(14px, min(5vh, 7vw), 32px);
+}
+
+.tuner-meter.full[data-mode="strobe"] .tuner-strobe {
+  width: 100%;
+  max-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.tuner-meter.full .tuner-strobe canvas {
+  height: 100%;
+}
+
+.tuner-meter.full .tuner-readout {
+  font-size: clamp(22px, min(9vh, 13vw), 64px);
+  white-space: nowrap;
+}
+
+.tuner-meter.full .tuner-scale {
+  max-width: min(80vw, 900px);
+  width: 100%;
+  font-size: 14px;
+}
+
+.tuner-meter.full .tuner-track {
+  height: 18px;
+}
+
+.tuner-meter.full .tuner-cents {
+  font-size: clamp(12px, min(4vh, 5vw), 24px);
+}
+
+/* Settings: under the meter, opened with the gear. */
+.tuner-settings {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--field);
+  display: grid;
+  gap: 10px;
+}
+
+#dialog-content .tuner-settings h3 {
+  margin: 0;
+  color: light-dark(#3b414a, #c9d6e2);
+  font-size: 11px;
+}
+
+.tuner-setting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12px;
+}
+
+.tuner-setting-name {
+  min-width: 96px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tuner-setting input[type="number"] {
+  width: 7em;
+}
+
+.tuner-setting select {
+  padding: 4px 24px 4px 8px;
+}
+
+.tuner-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.tuner-cal-value {
+  min-width: 6.5em;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.tuner-offsets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 12px;
+}
+
+.tuner-offsets[hidden] {
+  display: none;
+}
+
+.tuner-offset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.tuner-offset input {
+  width: 5.2em;
+}
+
+.tuner-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 12px;
+}
+
+.tuner-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tuner-color input[type="color"] {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .tuner-auto,
+  .tuner-drag {
+    padding-block: 7px;
+  }
+
+  /* 44 px to touch: the steps beside Manual's note, and in full screen its only way out. */
+  .tuner-step,
+  .tuner-meter.full .tuner-full {
+    position: relative;
+  }
+
+  .tuner-step::before,
+  .tuner-meter.full .tuner-full::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  /* The steps are 24 px across and 30 px high. What they take to touch reaches over the edge of the note and
+     of a lamp, which would lie on top once they are dim (.unheard). */
+  .tuner-step {
+    z-index: 1;
+  }
+
+  .tuner-step::before {
+    inset: -7px -10px;
+  }
+}

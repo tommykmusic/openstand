@@ -1,0 +1,22 @@
+<!-- OpenStand launcher icon foreground: the white mark (music stand, open book, eighth note).
+     The 120-unit drawing box is 45dp, centred: the same share of the 72dp visible area as the
+     320px mark box in the 512px app-icon tile. Farthest ink from the centre: about 21.3dp
+     (safe zone radius 33dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:name="book" android:strokeColor="#FFFFFF" android:strokeWidth="2.4375"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M37.5,42.75 C37.5,40.5 45.75,39.75 54,43.5 C62.25,39.75 70.5,40.5 70.5,42.75 V58.5 C70.5,60 62.25,59.25 54,61.5 C45.75,59.25 37.5,60 37.5,58.5 Z M37.5,58.5 V59.25 M70.5,58.5 V59.25"/>
+    <path android:name="tray" android:strokeColor="#FFFFFF" android:strokeWidth="2.8125"
+        android:strokeLineCap="round"
+        android:pathData="M35.25,60.75 H72.75"/>
+    <path android:name="stand" android:strokeColor="#FFFFFF" android:strokeWidth="2.4375"
+        android:strokeLineCap="round"
+        android:pathData="M54,60.75 V72 M54,65.25 L45.75,72 M54,65.25 L62.25,72"/>
+    <path android:name="note_stem" android:strokeColor="#FFFFFF" android:strokeWidth="2.25"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M53.8125,53.625 V45.375 C57,46.125 58.875,48.375 58.5,51.75"/>
+    <path android:name="note_head" android:fillColor="#FFFFFF"
+        android:pathData="M54.0315,53.3899 C54.4283,54.6112 53.3929,56.0422 51.7185,56.5864 C50.0441,57.1301 48.3653,56.5811 47.9685,55.3601 C47.5717,54.1388 48.6071,52.7078 50.2815,52.1636 C51.9559,51.6199 53.6347,52.1689 54.0315,53.3899 Z"/>
+</vector>

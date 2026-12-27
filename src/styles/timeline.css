@@ -1,0 +1,354 @@
+/* The timeline: the A–B loop on every source (its grips on the YouTube and Recording timeline, the
+   Loop button's states, Clear), zooming the timeline to the loop, and the speed trainer.
+   Loaded after foundation.css (src/main.js). Every :popover-open selector sits in a rule of its own
+   (tests/style-popover-fallback.test.mjs). */
+
+/* ── The A and B grips (src/practice/ui/loop-grips.js) ── */
+/* Each grip is a flag with its letter beside its line (A's to the left of it, B's to the right; at an
+   end of the timeline a flag turns inwards: data-flip) and a box, its touch area, that reaches
+   outwards from the flag, so the two never cover each other. The box's place is set in px
+   (src/practice/timeline.js gripLayout): 24×30px with a mouse, 44×44px on touch screens. The lines
+   themselves are drawn on the timeline's canvas (main.js). */
+.wave > .loop-grip {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 24px;
+  z-index: 3; /* above the seek strip: a press on a flag never seeks (a tap beside it does, in JS) */
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The flag, with its letter: at the inner edge of its box (A's box ends with it, B's starts with
+   it), its square side at its line. */
+.loop-grip-letter {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 15px;
+  height: 18px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 5px 0 0 5px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10.5px;
+  font-weight: 820;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 1px 3px light-dark(rgba(34, 40, 49, 0.3), rgba(0, 0, 0, 0.45));
+}
+
+.loop-grip-b .loop-grip-letter {
+  right: auto;
+  left: 0;
+  border-radius: 0 5px 5px 0;
+}
+
+.loop-grip-a[data-flip] .loop-grip-letter {
+  border-radius: 0 5px 5px 0;
+}
+
+.loop-grip-b[data-flip] .loop-grip-letter {
+  border-radius: 5px 0 0 5px;
+}
+
+/* A start waiting for its end (the Loop button reads "Set B") is amber; a loop that is off dims. */
+.wave[data-loop="armed"] > .loop-grip .loop-grip-letter {
+  background: var(--amber);
+  color: #092045;
+}
+
+.wave[data-loop="off"] > .loop-grip {
+  opacity: 0.55;
+}
+
+.wave > .loop-grip:hover .loop-grip-letter,
+.wave > .loop-grip.dragging .loop-grip-letter {
+  background: var(--accent-hi);
+}
+
+.wave[data-loop="armed"] > .loop-grip:hover .loop-grip-letter,
+.wave[data-loop="armed"] > .loop-grip.dragging .loop-grip-letter {
+  background: #ffd28a;
+}
+
+.wave > .loop-grip:focus-visible .loop-grip-letter {
+  outline: 2px solid light-dark(var(--ink), #ffffff);
+  outline-offset: 1px;
+}
+
+/* The grip shows its own focus: the timeline's outline is for the seek strip. */
+.wave:has(> .loop-grip:focus) {
+  outline: none;
+}
+
+@media (pointer: coarse) {
+  .wave > .loop-grip {
+    top: calc(50% - 22px);
+    bottom: auto;
+    width: 44px;
+    height: 44px;
+  }
+
+  .loop-grip-letter {
+    width: 17px;
+    height: 22px;
+    font-size: 11.5px;
+  }
+
+  /* A grip's box reaches 12px below the timeline, over the top of Play's 44px tap area (7px of it)
+     when A is near the start, as it is for a loop from 0:00 in a session. While the grips show,
+     Play's tap area stays above them (as the zoom button does); their flags are clear of it. */
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) .play::before {
+    z-index: 4;
+  }
+}
+
+/* ── Zoom to the loop, beside the timeline ── */
+/* As tall as the timeline, so the row keeps its height; above a grip's box that reaches past the
+   timeline's end (on touch screens), so a press on it always zooms. */
+.timeline-row > .wave-zoom {
+  flex: none;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  margin-block: -2px;
+  padding: 0;
+  position: relative;
+  z-index: 4;
+  color: var(--accent-hi);
+}
+
+.timeline-row > .wave-zoom svg {
+  width: 16px;
+  height: 16px;
+}
+
+.timeline-row > .wave-zoom[aria-pressed="true"] {
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+/* The bar readout keeps the width of the widest loop it can show ("A–B 8:88.8–8:88.8") while a loop
+   is there, so the timeline does not move when the loop is turned off and on. */
+.bar-readout[data-sizer] {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bar-readout[data-sizer]::before {
+  content: attr(data-sizer) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* ── The Loop button and Clear ── */
+/* Waiting for B ("Set B"): amber, like the A grip. */
+#loop-toggle.armed {
+  background: light-dark(#fdf1dc, #2c2416);
+  border-color: light-dark(var(--amber-line), #8a6a32);
+  color: light-dark(var(--amber-ink), #ffd28a);
+}
+
+/* The widest time loop label ("A–B 888.8s") is reserved too, beside the widest measure loop name
+   (style.css #loop-btn-label::before), so the deck keeps its place on every source. */
+#loop-btn-label::after {
+  content: attr(data-time-sizer) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.rhythm-group > .loop-clear {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+
+.rhythm-group > .loop-clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Loop works on every source; Metro and Count-in still shape only Sounds. Phones (and phones on their
+   side) keep giving those two's room to the score and the player while a recording plays (style.css),
+   but Loop and Clear stay. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  body.source-recording .deck-controls > .rhythm-group {
+    display: inline-flex;
+  }
+
+  body.source-recording .rhythm-group > .synth-only {
+    display: none;
+  }
+}
+
+/* Phones in portrait: Loop and Clear join the key's row, and the sources go to the row of the View
+   (as on Sounds), so nothing changes rows when a loop is made or cleared. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  body.source-recording .key-group + .deck-break-phone {
+    display: block;
+  }
+}
+
+/* ── The speed trainer: its button with the speed presets, and its panel ── */
+.speed-chips > .trainer-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: var(--ctl);
+  padding: 0 6px;
+}
+
+.speed-chips > .trainer-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.trainer-btn-label {
+  display: none;
+}
+
+/* In the presets' popover the button is named. */
+.speed-chips:popover-open .trainer-btn-label {
+  display: inline;
+}
+
+/* A light blue dot while the trainer is on, on its button and on the gauge that opens the presets. */
+.practice-deck .speed-presets-btn.trainer-on {
+  position: relative;
+}
+
+.speed-chips > .trainer-btn.trainer-on::after,
+.practice-deck .speed-presets-btn.trainer-on::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--bar);
+  pointer-events: none;
+}
+
+.speed-chips > .trainer-btn.trainer-on {
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+/* The panel: a popover above the deck (main.js places it); without the Popover API it opens in the
+   app's dialog instead. */
+.trainer-pop:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(304px, calc(100vw - 16px));
+  height: auto;
+  padding: 12px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  background: var(--panel-alt);
+  color: var(--ink);
+  box-shadow: 0 12px 32px light-dark(rgba(34, 40, 49, 0.22), rgba(0, 0, 0, 0.5));
+  overflow: visible;
+}
+
+.trainer-pop.placing {
+  visibility: hidden;
+}
+
+@supports not selector(:popover-open) {
+  .trainer-pop {
+    display: none;
+  }
+}
+
+.trainer-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.trainer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trainer-panel .trainer-switch {
+  flex: 1;
+  justify-content: center;
+  height: 36px;
+  font-size: 12.5px;
+}
+
+.trainer-panel .trainer-close {
+  flex: none;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
+
+.trainer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+/* The unit column has the width of "loops", so the inputs line up in both columns. */
+.trainer-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px 28px;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.trainer-field-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trainer-field input {
+  width: 100%;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.trainer-field-unit {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.trainer-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* In the dialog (no Popover API) the panel has the dialog's width. */
+#dialog-content > .trainer-panel {
+  max-width: 340px;
+}

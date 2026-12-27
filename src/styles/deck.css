@@ -1,0 +1,796 @@
+/* The deck's final layout pass, measured by tests/e2e/deck.e2e.mjs at twelve sizes
+   on every source. Loaded last (src/main.js), so these rules win over the earlier passes in style.css
+   and the other files where both style the same thing. Every :popover-open selector sits in a rule
+   of its own (tests/style-popover-fallback.test.mjs).
+
+   The limits: one screen, nothing drawn past its box, one control row from
+   961px, two on tablets, three on phones; every target at least 24px, and on phones (held upright or
+   on their side) Play, Loop, the three sources and sync's Tap at least 44×44px; every label whole; the
+   YouTube player at least 200×200px and in full view. */
+
+/* ── Desktop: the Tab order follows the rows as drawn ── */
+/* From 961px wide and taller than 500px, the timeline, then the Lead sound, View and the TAB control
+   beside it, then the control row (in the page's order they come last). CSS reading-flow (Chromium
+   137 and later; older engines keep the page's order) changes only the order, not the layout. Windows
+   500px tall or less keep the page's order: no one order fits their rows. */
+@media (min-width: 961px) and (min-height: 501px) {
+  .practice-deck {
+    reading-flow: grid-rows;
+  }
+
+  /* While the speed presets' popover is open (up to 1359px wide; wider, the chips sit in the row), the
+     page's order: Tab goes from the gauge into the popover and leaves it for −. With reading-flow,
+     Chromium takes the popover where it sits in the page, after +, so Tab left it for Loop, skipping −,
+     the tempo field and +, and Shift+Tab from its first chip went to + (the keys suite checks it). */
+  .practice-deck:has(#speed-presets:popover-open) {
+    reading-flow: normal;
+  }
+}
+
+/* ── Phones held upright: three control rows ── */
+/* Transport and tempo; rhythm and key; the sources with the Lead sound, View and the TAB control. The
+   third row stands 8px under the second: Loop's and the sources' taps meet in that gap. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  .deck-controls > .source-group,
+  .practice-deck > .sound-view-group {
+    margin-top: 8px;
+  }
+
+  /* The sources: 42px wide and 2px apart, as tall as the deck's controls (the switch 36px). */
+  .practice-deck .source-group {
+    gap: 2px;
+  }
+
+  .practice-deck .source-group .seg-btn {
+    width: 42px;
+    height: var(--ctl);
+  }
+
+  /* Loop is 38px wide (Metro and Count-in 34px). */
+  .practice-deck #loop-toggle {
+    width: 38px;
+  }
+
+  /* The key menu shows every key's whole name ("C♯ minor (+11)", "Key: +12 st"); the key's icon goes
+     (the group and the menu keep their names), and its "0" reset is 26px wide. */
+  .key-group .deck-icon-label,
+  body.source-recording .key-group .deck-icon-label {
+    display: none;
+  }
+
+  .key-group .compact-select,
+  body.source-recording .key-group .compact-select {
+    width: clamp(114px, 100vw - 246px, 150px);
+  }
+
+  .key-group .compact-select select {
+    padding-inline: 8px 21px;
+  }
+
+  .key-group > .mini-reset,
+  body.source-recording .key-group > .mini-reset {
+    min-width: 26px;
+    padding-inline: 4px;
+  }
+
+  .key-group:has(> #transpose-reset:not([hidden])),
+  body.source-recording .key-group:has(#transpose-reset:not([hidden])) {
+    gap: 4px;
+  }
+
+  body.source-recording .practice-deck:has(#transpose-reset:not([hidden])) {
+    column-gap: 8px;
+  }
+
+  /* The last row: the menus take the width of the choice on show (field-sizing; an engine without it
+     shares the row out), 4px apart, and the TAB control (64px) 6px from them, its switch's tap reaching
+     5px into that gap (tab.css). */
+  .practice-deck > .sound-view-group {
+    gap: 4px;
+  }
+
+  .practice-deck > .sound-view-group > .tab-split:not([hidden]) {
+    margin-left: 2px;
+  }
+
+  .practice-deck > .sound-view-group .select-wrap {
+    flex: 0 1 auto;
+  }
+
+  .practice-deck > .sound-view-group select {
+    field-sizing: content;
+  }
+
+  .practice-deck > .sound-view-group .compact-select select {
+    padding-inline: 7px 21px;
+  }
+
+  .practice-deck > .sound-view-group .icon-select select {
+    padding-inline: 25px 21px;
+  }
+
+  .practice-deck > .sound-view-group .select-lead-icon {
+    left: 6px;
+  }
+
+  .practice-deck > .sound-view-group .select-wrap > svg {
+    right: 6px;
+  }
+
+  .tab-split .tab-toggle {
+    min-width: 40px;
+    padding: 0 6px;
+  }
+}
+
+/* Phones up to 449px wide, on Sounds: the Lead sound shows its instrument's icon only (the menu still
+   names the sound it plays, and lists every sound by name when opened), and the sources stand 6px from
+   it, so View keeps its longest name ("4-ch Bouzouki") beside the TAB control from 360px. */
+@media (max-width: 449px) and (min-height: 501px), (max-width: 449px) and (orientation: portrait) {
+  .practice-deck {
+    column-gap: 6px;
+  }
+
+  .practice-deck > .sound-view-group .icon-select {
+    flex: none;
+    width: 36px;
+    min-width: 0;
+  }
+
+  .practice-deck > .sound-view-group .icon-select select {
+    field-sizing: fixed;
+    width: 100%;
+    padding: 0;
+    color: transparent;
+  }
+
+  .practice-deck > .sound-view-group .icon-select .select-lead-icon {
+    display: inline-flex;
+    left: 5px;
+  }
+
+  .practice-deck > .sound-view-group .icon-select > svg {
+    right: 3px;
+  }
+
+  .practice-deck > .sound-view-group .view-select select {
+    padding-inline: 6px 18px;
+  }
+
+  .practice-deck > .sound-view-group .view-select > svg {
+    right: 4px;
+  }
+}
+
+/* Phones up to 374px wide: the deck's sides are 6px; on Sounds beside the TAB control the View menu's
+   words are 11px, so a bouzouki view keeps its whole name at 360px. */
+@media (max-width: 374px) and (min-height: 501px), (max-width: 374px) and (orientation: portrait) {
+  .practice-deck {
+    padding-inline: 6px;
+  }
+
+  body:not(.source-recording) .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .compact-select select {
+    padding-inline: 5px 15px;
+    font-size: 11px;
+  }
+
+  body:not(.source-recording) .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .compact-select > svg {
+    right: 2px;
+  }
+}
+
+/* Phones under 360px wide, on Sounds beside the TAB control: View shows its eye, as on phones on their
+   side (its menu names every view when opened, and a view on shows its board beside the score), since
+   a bouzouki view's name no longer fits there. On YouTube and Recording, without the Lead menu, View
+   keeps its words. */
+@media (max-width: 359px) and (min-height: 501px), (max-width: 359px) and (orientation: portrait) {
+  body:not(.source-recording) .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select {
+    flex: none;
+    width: 40px;
+  }
+
+  body:not(.source-recording) .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select select {
+    field-sizing: fixed;
+    width: 100%;
+    padding: 0;
+    color: transparent;
+  }
+
+  body:not(.source-recording) .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select .select-view-icon {
+    display: inline-flex;
+  }
+
+  body:not(.source-recording) .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select > svg {
+    right: 4px;
+  }
+}
+
+/* Phones under 350px wide (Android's larger display sizes turn a 360dp phone into 320–349px): the three
+   rows hold with every key name whole and Play's 44px tap. The key menu is 100px with 11px words (the
+   widest name, "C♯ minor (+10)", is 76px), the key's − and + are 28px and its buttons 2px apart, so the
+   key, its "0", Tone, Loop and Clear share the second row; the tempo field drops its unit (its name
+   still says BPM or %) so Play is 38px again, 1px further from its neighbours, its tap (3px around it)
+   reaching their edges and no further. On YouTube and Recording, View shows its eye beside the TAB
+   control and the sources (as on Sounds under 360px). */
+@media (max-width: 349.98px) and (min-height: 501px), (max-width: 349.98px) and (orientation: portrait) {
+  .key-group .compact-select,
+  body.source-recording .key-group .compact-select {
+    width: 100px;
+  }
+
+  .key-group .compact-select select {
+    padding-inline: 5px 15px;
+    font-size: 11px;
+  }
+
+  .key-group .compact-select > svg {
+    right: 2px;
+  }
+
+  .practice-deck #transpose-down,
+  .practice-deck #transpose-up {
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .practice-deck .key-group:has(> #transpose-reset:not([hidden])),
+  body.source-recording .practice-deck .key-group:has(#transpose-reset:not([hidden])) {
+    gap: 2px;
+  }
+
+  body.source-recording .practice-deck:has(#transpose-reset:not([hidden])) {
+    column-gap: 6px;
+  }
+
+  .bpm-box > #tempo-unit {
+    display: none;
+  }
+
+  .practice-deck .play {
+    width: 38px;
+    height: 38px;
+    margin-inline: 1px;
+  }
+
+  body.source-recording .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) {
+    flex-basis: auto;
+  }
+
+  body.source-recording .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select {
+    flex: none;
+    width: 40px;
+  }
+
+  body.source-recording .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select select {
+    field-sizing: fixed;
+    width: 100%;
+    padding: 0;
+    color: transparent;
+  }
+
+  body.source-recording .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select .select-view-icon {
+    display: inline-flex;
+  }
+
+  body.source-recording .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) .view-select > svg {
+    right: 4px;
+  }
+}
+
+/* Phones held upright, on touch screens: the taps of Loop and the sources are 44×44px and win over the
+   touch areas of the controls beside them; neither reaches another control's drawn box. */
+@media (pointer: coarse) and (max-width: 680px) and (min-height: 501px), (pointer: coarse) and (max-width: 680px) and (orientation: portrait) {
+  /* The sources: 4px up into the 8px gap over their row (Loop's tap reaches the other 4px), 8px down to
+     the screen's edge (the switch's padding and border, then the deck's), 1px into the gaps beside. */
+  .practice-deck .source-group .seg-btn::before {
+    inset: -4px -1px -8px;
+    z-index: 2;
+  }
+
+  /* Loop: 9px up (the first row's buttons stand 3px clear of their 38px row), 5px down, 4px aside. */
+  .practice-deck #loop-toggle::before {
+    inset: -9px -4px -5px;
+    z-index: 2;
+  }
+}
+
+/* Touch screens held upright, on YouTube and Recording: a loop's A and B grips have 44×44px boxes, 12px
+   over and under the 20px timeline, so a box reaches the top of the first row's controls under it
+   (Play's tap by 7px, the others' drawn edge by 1px). While the grips show, those controls stand above
+   the boxes, so a grip never takes a control's edge; it keeps its flag and the rest of its box. Their
+   own taps keep their order: Play's above all (5), then Loop's (4, on phones, below), then the others
+   (3, the later winning where two meet), then the grips' boxes (3, earlier in the page). */
+@media (pointer: coarse) and (max-width: 960px) and (min-height: 501px), (pointer: coarse) and (max-width: 960px) and (orientation: portrait) {
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > :is(.transport-group, .tempo-group) > :is(button, .bpm-box),
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .focus-exit {
+    position: relative;
+    z-index: 3;
+  }
+
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .transport-group > .play {
+    z-index: 5;
+  }
+}
+
+/* Tablets: Loop, its Clear, Metro and Count-in are on the first row too. */
+@media (pointer: coarse) and (min-width: 681px) and (max-width: 960px) and (min-height: 501px) {
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .rhythm-group > button {
+    position: relative;
+    z-index: 3;
+  }
+}
+
+/* Phones held upright: Play's tap (3px around its 38px circle) stays above Loop's, whose top corner
+   reaches it from the row below, so Play keeps a clear 44×44px. On Sounds it also takes the last 1px of
+   the seek strip's reach, over its own corner. While a loop's grips show, Loop's tap stays above the
+   first row's (raised over the grips, above), whose bottom edges its top reaches. */
+@media (pointer: coarse) and (max-width: 680px) and (min-height: 501px), (pointer: coarse) and (max-width: 680px) and (orientation: portrait) {
+  .practice-deck .play::before,
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) .play::before {
+    z-index: 3;
+  }
+
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) #loop-toggle::before {
+    z-index: 4;
+  }
+}
+
+/* ── Tablets in portrait: the YouTube dock ── */
+/* Beside the 356×200 player: the status line (it wraps rather than being cut), the recording's menu,
+   then its buttons on a row of their own (Sync score's "Synced (52 measures)" with Search and Open on
+   YouTube no longer squeeze the menu to nothing), then the channel. */
+@media (min-width: 681px) and (max-width: 960px) and (orientation: portrait) {
+  .youtube-dock {
+    grid-template-columns: 356px minmax(0, 1fr);
+    /* The channel's row is as tall as its text: as "auto" it is 0px tall between the 1fr rows (the text
+       hides what sticks out), and the text lies under the buttons. */
+    grid-template-rows: 1fr auto auto auto min-content 1fr;
+    grid-template-areas:
+      "video ."
+      "video status"
+      "video choice"
+      "video actions"
+      "video channel"
+      "video .";
+    row-gap: 0;
+  }
+
+  /* "Synced (52 measures)", Search and Open on YouTube wrap where the column is narrower than them
+     (under 768px wide). */
+  .youtube-dock .yt-actions {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .youtube-dock #yt-status {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+/* View's icon, shown only where the View menu is an icon (phones on their side under 800px, below, and
+   phones held upright under 360px beside the TAB control, above): an open eye while a view is on, and
+   a struck-through one while it is off. */
+.select-view-icon {
+  display: none;
+  position: absolute;
+  left: 7px;
+  color: light-dark(#3d434c, #c6d4e0);
+  pointer-events: none;
+}
+
+.select-view-icon > svg + svg,
+.view-select:has(option[value="off"]:checked) .select-view-icon > svg:first-child {
+  display: none;
+}
+
+.view-select:has(option[value="off"]:checked) .select-view-icon > svg + svg {
+  display: block;
+}
+
+/* ── The status line ── */
+/* It takes a second line where its words need it (on a phone, beside the YouTube player or the docks),
+   rather than being cut, and its two lines are balanced ("Tap: jump ·" over "Double-tap: loop"); the
+   score's bar is tall enough for two. */
+.score-hint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 13px;
+  /* The tails of g, j and p reach below lines this low: room for them, which the margin takes back. */
+  padding-bottom: 2px;
+  margin-bottom: -2px;
+}
+
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  .score-hint {
+    line-height: 12px;
+  }
+}
+
+/* On a phone on its side its words are 10.5px, as on a phone held upright, so two lines (732×412,
+   beside the YouTube player) fit the score's 26px bar. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .score-hint {
+    font-size: 10.5px;
+  }
+}
+
+/* ── The speed presets' popover ── */
+/* Its chips and the trainer's button wrap to a second row where the window is narrower than they are
+   (under 375px), so it stays inside the window. */
+.speed-chips.deck-pop:popover-open {
+  flex-wrap: wrap;
+  max-width: calc(100vw - 16px);
+}
+
+/* ── Phones on their side (landscape, 500px tall or less): two rows ── */
+/* The timeline shares its row with the sources and the Lead sound, View and TAB; every other control is
+   on the row under it, in the order it has in the page (transport, tempo, Loop and the rhythm toggles,
+   key). Play, Loop and the sources take 44×44px taps (below), which a single row of 30px controls
+   with every name whole cannot hold under 800px wide. The deck is 89px tall (78px without sheet
+   music), so a 200×200 YouTube player keeps its full height beside the score at 592×336 (style.css). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .practice-deck {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 8px;
+    padding-top: 6px;
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+  }
+
+  .deck-controls {
+    display: contents;
+  }
+
+  .timeline-row {
+    order: 0;
+    flex: 1 1 0;
+    min-width: 96px;
+  }
+
+  .deck-controls > .source-group {
+    order: 1;
+    margin: 0;
+  }
+
+  .practice-deck > .sound-view-group {
+    order: 2;
+    margin: 0;
+  }
+
+  .deck-controls > .deck-break-tablet {
+    display: block;
+    order: 3;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  .deck-controls > .deck-break-phone {
+    display: none;
+  }
+
+  .deck-controls > .deck-group:not(.source-group),
+  .deck-controls > .focus-exit {
+    order: 4;
+    margin-top: 10px;
+  }
+
+  /* The sources: 42×30px, 2px apart. */
+  .practice-deck .source-group {
+    gap: 2px;
+    padding: 1px;
+  }
+
+  .practice-deck .source-group .seg-btn {
+    width: 42px;
+    height: var(--ctl);
+  }
+
+  /* Play and Loop are 34px squares, Play 3px further from its neighbours, Loop 4px further from the
+     button after it (Clear, or Metro), so their 44px taps (below) reach no other button. */
+  .practice-deck .play {
+    width: 34px;
+    height: 34px;
+    margin-inline: 3px;
+  }
+
+  .practice-deck #loop-toggle {
+    width: 34px;
+    height: 34px;
+    margin-right: 4px;
+  }
+
+  /* The menus take the width of the choice on show: the key's whole name ("C♯ minor (+11)"), View's
+     ("4-ch Bouzouki"). An engine without field-sizing makes each as wide as its longest choice. */
+  .practice-deck .key-group .compact-select,
+  .practice-deck > .sound-view-group .compact-select {
+    width: auto;
+  }
+
+  .practice-deck .key-group .compact-select select,
+  .practice-deck > .sound-view-group .compact-select select {
+    field-sizing: content;
+    padding-inline: 8px 21px;
+  }
+
+  .practice-deck .select-wrap > svg {
+    right: 6px;
+  }
+
+  /* Without sheet music the timeline is alone on its row (no sources, Lead sound or View); the second
+     row stands 10px under it, clear of a loop's grips (below) with Loop's tap. */
+  body.scoreless .practice-deck {
+    padding-top: 4px;
+  }
+
+  body.scoreless .deck-controls > .deck-group:not(.source-group),
+  body.scoreless .deck-controls > .focus-exit {
+    margin-top: 10px;
+  }
+}
+
+/* Under 660px wide (592×336): the TAB switch is 40px and the deck's groups are 5px apart, so the
+   timeline keeps about 150px beside the sources. On the second row the tempo field drops its unit (its
+   name still says BPM or %), and the tempo's and key's − and + are 26px wide, so a transposed key's "0"
+   and a loop's Clear stay on the row. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 659px) {
+  .practice-deck {
+    column-gap: 5px;
+  }
+
+  .bpm-box > #tempo-unit {
+    display: none;
+  }
+
+  .practice-deck #slower,
+  .practice-deck #faster,
+  .practice-deck #transpose-down,
+  .practice-deck #transpose-up {
+    width: 26px;
+    min-width: 26px;
+  }
+
+  .tab-split .tab-toggle {
+    min-width: 40px;
+    padding: 0 6px;
+  }
+}
+
+/* Under 592px wide (568×320): the key's name is 11px and the tempo's and key's − and + are 24px, so the
+   widest name ("C♯ minor (+10)") keeps the one control row with a loop's Clear, the key's "0" and Tone. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 591.98px) {
+  .practice-deck .key-group .compact-select select {
+    padding-inline: 5px 15px;
+    font-size: 11px;
+  }
+
+  .practice-deck .key-group .select-wrap > svg {
+    right: 2px;
+  }
+
+  .practice-deck #slower,
+  .practice-deck #faster,
+  .practice-deck #transpose-down,
+  .practice-deck #transpose-up {
+    width: 24px;
+    min-width: 24px;
+  }
+}
+
+/* 335px tall or less (568×320), on YouTube with sheet music: the deck is 83px, so the 200×200 player
+   keeps its full height between the top bar and the deck (its panel drops its 2px of padding over the
+   player). The deck's padding is 4px over the timeline's row and 3px under the control row, which
+   stands 8px under it. The status line's words are 10px, so its two lines hold "Syncing · Tap a bar
+   to mark it next" beside the player. */
+@media (orientation: landscape) and (max-height: 335px) {
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .practice-deck {
+    padding-top: 4px;
+    padding-bottom: 3px;
+  }
+
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .deck-controls > .deck-group:not(.source-group),
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .deck-controls > .focus-exit {
+    margin-top: 8px;
+  }
+
+  body:not(.scoreless) .studio-stage > #youtube-dock {
+    padding-top: 0;
+  }
+
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .score-hint {
+    font-size: 10px;
+  }
+}
+
+/* There the taps keep 44×44px without reaching the player or another button: a source's reaches 5px up
+   and 9px down (into the gap over the control row, where Play and Loop are not), Play's and Loop's 8px
+   up (across that gap) and 4px down (to the window's edge); a loop grip's box stands 2px lower, from
+   the deck's edge to that gap, its flag still on the timeline's middle line. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 335px) {
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .practice-deck .source-group .seg-btn::before {
+    inset: -5px -1px -9px;
+  }
+
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .practice-deck .play::before {
+    inset: -8px -5px -4px;
+  }
+
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .practice-deck #loop-toggle::before {
+    inset: -8px -6px -4px -5px;
+  }
+
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .wave > .loop-grip {
+    top: calc(50% - 20px);
+  }
+
+  body:not(.scoreless):has(#youtube-dock:not([hidden])) .wave > .loop-grip > .loop-grip-letter {
+    top: 20px;
+  }
+}
+
+/* Under 800px wide (740×360, 667×375, 592×336) the timeline keeps its room beside the sources: the time
+   readout shows one time, the Lead sound the icon of the instrument it plays and View an eye (both menus
+   name every choice when opened, and a view on shows its board beside the score). The readout shows
+   the time played where the other end of the timeline gives the measure (Sounds, a synced recording),
+   and the recording's length where that end gives the time played (YouTube and Recording, not synced). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 799.98px) {
+  .time-readout > :not(#elapsed) {
+    display: none;
+  }
+
+  body.source-recording:not(.score-follows) .time-readout > #elapsed {
+    display: none;
+  }
+
+  body.source-recording:not(.score-follows) .time-readout > #duration {
+    display: inline;
+  }
+
+  .practice-deck > .sound-view-group .view-select {
+    width: 40px;
+  }
+
+  .practice-deck > .sound-view-group .view-select select {
+    field-sizing: fixed;
+    width: 100%;
+    padding: 0;
+    color: transparent;
+  }
+
+  .practice-deck > .sound-view-group .view-select .select-view-icon {
+    display: inline-flex;
+  }
+
+  .practice-deck > .sound-view-group .view-select > svg {
+    right: 4px;
+  }
+
+  .practice-deck > .sound-view-group .icon-select {
+    width: 40px;
+  }
+
+  .practice-deck > .sound-view-group .icon-select select {
+    padding: 0;
+    color: transparent;
+  }
+
+  .practice-deck > .sound-view-group .icon-select .select-lead-icon {
+    left: 7px;
+  }
+
+  .practice-deck > .sound-view-group .icon-select > svg {
+    right: 4px;
+  }
+}
+
+/* Touch screens on their side: Play's tap is 44×44px (5px around it, as far as its margin and the gap
+   beside it) and wins over the seek strip's lower edge; Loop's is 45×45px (6px over and to its right,
+   5px under and to its left: its margin, the gap and the deck's gap); each source's 44×44px (8px up into
+   the switch's edge and the deck's padding, 6px down into the gap over the second row, 1px aside). None
+   reaches another button. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .practice-deck .play::before {
+    inset: -5px;
+    z-index: 3;
+  }
+
+  .practice-deck #loop-toggle::before {
+    inset: -6px -6px -5px -5px;
+    z-index: 2;
+  }
+
+  /* A loop's grips: beside the sources (a 34px row) their 44×44px boxes reach 5px under the row, and
+     Loop's tap wins over the 1px of a box that reaches its top. Without sheet music the timeline's row
+     is 24px, with the player or the Recording dock's button right above the deck: the boxes start at
+     the deck's top edge and reach 6px into the control row (12px in a YouTube session 350px tall or
+     less, below), whose controls stand above them while the grips show, Play's and Loop's taps above
+     those, as on phones held upright. */
+  .practice-deck:has(.wave > .loop-grip:not([hidden])) #loop-toggle::before {
+    z-index: 4;
+  }
+
+  body.scoreless .wave > .loop-grip {
+    top: calc(50% - 16px);
+  }
+
+  /* Each flag stays on the timeline's middle line, 16px down its box. */
+  body.scoreless .wave > .loop-grip > .loop-grip-letter {
+    top: 16px;
+  }
+
+  body.scoreless .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .deck-group > :is(button, .bpm-box, .select-wrap),
+  body.scoreless .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .focus-exit {
+    position: relative;
+    z-index: 3;
+  }
+
+  body.scoreless .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .rhythm-group > #loop-toggle {
+    z-index: 4;
+  }
+
+  body.scoreless .practice-deck:has(.wave > .loop-grip:not([hidden])) .deck-controls > .transport-group > .play {
+    z-index: 5;
+  }
+
+  /* Volume's tap reaches 2px to its left, the gap beside Next, and no further. */
+  .practice-deck #volume-btn::before {
+    inset: -4px -3px -4px -2px;
+  }
+
+  .practice-deck .source-group .seg-btn::before {
+    inset: -8px -1px -6px;
+    z-index: 2;
+  }
+}
+
+/* Touch screens on their side under 660px wide, where the TAB switch is 40px (above): it stands 6px
+   from View and its tap reaches 5px into that gap, a 45px tap that stays clear of View's pill. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-width: 659px) {
+  .practice-deck > .sound-view-group > .tab-split:not([hidden]) {
+    margin-left: 2px;
+  }
+
+  .practice-deck .tab-split .tab-toggle::before {
+    inset: -4px 0 -4px -6px;
+  }
+}
+
+/* A YouTube session 350px tall or less (592×336): the player keeps its 200px between the score bar
+   and the deck (sessions.css) as the deck gives up 6px. The timeline is 20px tall (as on phones held
+   upright), with 1px less above it and under it; its seek strip reaches 3px over it, and the grips'
+   44×44px boxes start 3px over it, at the deck's top edge (touch screens, above). */
+@media (orientation: landscape) and (max-height: 350px) {
+  body.scoreless[data-session="youtube"] .practice-deck {
+    padding-top: 3px;
+  }
+
+  body.scoreless[data-session="youtube"] .practice-deck .wave {
+    height: 20px;
+  }
+
+  body.scoreless[data-session="youtube"] .practice-deck .wave input {
+    inset: -3px 0 -6px;
+  }
+
+  body.scoreless[data-session="youtube"] .deck-controls > .deck-group:not(.source-group),
+  body.scoreless[data-session="youtube"] .deck-controls > .focus-exit {
+    margin-top: 9px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 350px) {
+  body.scoreless[data-session="youtube"] .wave > .loop-grip {
+    top: calc(50% - 13px);
+  }
+
+  body.scoreless[data-session="youtube"] .wave > .loop-grip > .loop-grip-letter {
+    top: 13px;
+  }
+}

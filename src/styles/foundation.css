@@ -1,0 +1,302 @@
+/* What the sources share: the Recording source, its dock, the Key tag and the speed box on every source.
+   Loaded after style.css (src/main.js). */
+
+/* Text for screen readers only (a description that the screen shows elsewhere or not at all). */
+.openstand-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Source switch: Sounds | YouTube | Recording ── */
+#source-recording.seg-btn.active {
+  background: light-dark(#fdf1dc, #3a2c14);
+  color: light-dark(var(--amber-ink), #ffd28a);
+}
+
+/* Any source other than Sounds dims the controls that only shape the sampled playback, as YouTube
+   always did (style.css: body.youtube-source). */
+body.source-recording .synth-only {
+  opacity: 0.45;
+}
+
+body.source-recording .synth-only:hover,
+body.source-recording .synth-only:focus-within {
+  opacity: 0.8;
+}
+
+/* The Lead sound still works on YouTube and Recording (it is the Sounds part's sound), unlike Metro and
+   Count-in, which are disabled there: it is dimmed by colour, not opacity, so that its name keeps 4.5:1
+   or more (7:1 in --muted), as the ? sheet dims its keys. */
+body:is(.youtube-source, .source-recording) .icon-select.synth-only {
+  opacity: 1;
+  color: var(--muted);
+}
+
+body:is(.youtube-source, .source-recording) .icon-select.synth-only .select-lead-icon {
+  color: var(--muted);
+}
+
+body:is(.youtube-source, .source-recording) .icon-select.synth-only:is(:hover, :focus-within) {
+  color: var(--ink);
+}
+
+body:is(.youtube-source, .source-recording) .icon-select.synth-only:is(:hover, :focus-within) .select-lead-icon {
+  color: var(--accent);
+}
+
+/* Where three named sources do not fit their row, they show their icons, as on phones under 800px
+   (style.css), and their names stay as the buttons' names and tooltips: from 961 to 1529px wide, where
+   the deck keeps one control row beside Sounds' Loop, Metro and Count-in, the four speed chips and a
+   transposed key (YouTube and Recording with a loop's Clear and the widest key name need 1522px for
+   the names, so they wait for 1530px); and from 800 to 819px (tablets on touch), where the key, the
+   sources, the Lead sound and View share the second row. Named sources come back from 1530px, and on
+   tablets from 820px (the .98 ends leave no gap at the fractional widths of a scaled window). */
+@media (min-width: 800px) and (max-width: 819.98px), (min-width: 961px) and (max-width: 1529.98px) {
+  .seg-btn {
+    width: calc(var(--ctl) + 4px);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .seg-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── Key tag: "Video + score", "Recording + score" or "Score only" ── */
+/* Set into the key menu's top border, like the Lead sound's "Voice" tag, so the deck does not move.
+   The reason is the menu's tooltip and its accessible description (main.js). */
+.key-tag {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--bar); /* the deck's own background, so the border looks notched */
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 760;
+  line-height: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.key-tag[data-follows="youtube"] {
+  color: light-dark(#a3242f, #ffa5ad);
+}
+
+.key-tag[data-follows="recording"] {
+  color: light-dark(var(--amber-ink), #ffd28a);
+}
+
+/* ── Recording dock ── */
+.recording-dock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 5px clamp(10px, 1.8vw, 22px);
+  background: var(--bar);
+  border-top: 1px solid var(--edge);
+  flex: none;
+}
+
+.rec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  background: light-dark(#fdf1dc, #3a2c14);
+  color: light-dark(var(--amber-ink), #ffd28a);
+  border: 1px solid light-dark(var(--amber-line), #6a5226);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.rec-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rec-title,
+.rec-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-title {
+  font-size: 12.5px;
+  font-weight: 760;
+  color: var(--ink);
+}
+
+.rec-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.recording-dock[data-state="error"] .rec-sub {
+  color: light-dark(var(--danger), #ffb4a8);
+}
+
+.rec-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 3px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 2px;
+  background: light-dark(#ced1d6, var(--edge-strong));
+  color: light-dark(var(--amber-line), #ffd28a);
+}
+
+.rec-progress::-webkit-progress-bar {
+  background: light-dark(#ced1d6, var(--edge-strong));
+  border-radius: 2px;
+}
+
+.rec-progress::-webkit-progress-value {
+  background: light-dark(var(--amber-line), #ffd28a);
+  border-radius: 2px;
+}
+
+.rec-progress::-moz-progress-bar {
+  background: light-dark(var(--amber-line), #ffd28a);
+  border-radius: 2px;
+}
+
+.rec-progress[hidden] {
+  display: none;
+}
+
+.rec-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* Messages float above the dock, never over it (main.js measures it into --rec-h). */
+body:has(#recording-dock:not([hidden])) #toast {
+  bottom: calc(var(--deck-h, 96px) + var(--inst-h, 0px) + var(--rec-h, 0px) + 12px);
+}
+
+/* Phones: the badge and the Change label give way to the file's name; choosing the first file keeps
+   its words. */
+@media (max-width: 680px) {
+  .recording-dock {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .rec-badge {
+    padding: 2px 5px;
+  }
+
+  .rec-badge-label {
+    display: none;
+  }
+
+  .recording-dock .rec-pick:not(.primary-pill) {
+    width: 36px;
+    padding: 0;
+  }
+
+  .recording-dock .rec-pick:not(.primary-pill) .rec-pick-label {
+    display: none;
+  }
+
+  .recording-dock .rec-pick {
+    height: 36px;
+  }
+}
+
+/* Touch screens: 44px targets for the dock's button (36px on phones, 1px border: the hit area is
+   measured from inside the border) without growing the dock, and for Play (38px on phones). Play's
+   target reaches 3px into the 4px gaps beside it and wins the 2px it shares there with Previous's and
+   Next's own targets, which keep 36px or more. */
+@media (pointer: coarse) {
+  .recording-dock button {
+    position: relative;
+  }
+
+  .recording-dock button::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .practice-deck .play::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    z-index: 1;
+  }
+
+  /* The timeline's wider seek strip still wins over every neighbouring target, Play's included. */
+  .wave input {
+    z-index: 2;
+  }
+}
+
+/* Short landscape screens: with the visualizer beside the score (style.css), the dock stays under the
+   score, beside the visualizer, above the deck. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .studio-stage:has(> #youtube-dock[hidden]):has(> #recording-dock:not([hidden])):has(> #instrument-dock:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "score inst"
+      "rec   inst"
+      "deck  deck";
+  }
+
+  .studio-stage > #recording-dock {
+    grid-area: rec;
+    min-width: 0;
+  }
+
+  .recording-dock {
+    min-height: 40px;
+    padding-block: 3px;
+  }
+
+  /* The visualizer is beside the score here, not between the dock and the deck. */
+  body:has(#recording-dock:not([hidden])) #toast {
+    bottom: calc(var(--deck-h, 96px) + var(--rec-h, 0px) + 12px);
+  }
+}
+
+/* Phones on their side under 720px wide (667×375, 592×336): the transport, tempo and rhythm groups
+   close up to 2px; no target there is left less than 27px wide. The sources sit beside the timeline
+   there, 42px wide with 44×44px taps (deck.css). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 719px) {
+  .practice-deck {
+    padding-inline: 4px;
+  }
+
+  .deck-controls > .deck-group:not(.source-group):not(.key-group) {
+    gap: 2px;
+  }
+}

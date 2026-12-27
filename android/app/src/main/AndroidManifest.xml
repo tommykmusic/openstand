@@ -1,0 +1,69 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Android WebView picks the microphone through the communication-device API, which needs
+         this (an install-time permission, no prompt): without it getUserMedia fails with
+         "Could not start audio source" and logcat says "Unable to select communication device". -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:label="OpenStand"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/LaunchLook">
+        <activity
+            android:name=".PracticeActivity"
+            android:exported="true"
+            android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="application/vnd.recordare.musicxml+xml"/>
+                <data android:mimeType="application/vnd.recordare.musicxml"/>
+                <data android:mimeType="application/vnd.sibelius"/>
+                <data android:mimeType="application/x-sibelius"/>
+                <data android:mimeType="application/x-sibelius-score"/>
+                <data android:mimeType="application/musicxml+xml"/>
+                <!-- Android Downloads uses numeric document IDs and labels .sib and .musicxml
+                     application/octet-stream. The activity checks the provider's display name. -->
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="text/xml"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:host="*" android:mimeType="*/*"/>
+                <data android:pathPattern=".*\\.sib"/>
+                <data android:pathPattern=".*\\.musicxml"/>
+                <data android:pathPattern=".*\\.mxl"/>
+                <data android:pathPattern=".*\\.xml"/>
+                <!-- Audio files, which open as a recording (OpenedFile). -->
+                <data android:pathPattern=".*\\.mp3"/>
+                <data android:pathPattern=".*\\.m4a"/>
+                <data android:pathPattern=".*\\.aac"/>
+                <data android:pathPattern=".*\\.wav"/>
+                <data android:pathPattern=".*\\.flac"/>
+                <data android:pathPattern=".*\\.ogg"/>
+                <data android:pathPattern=".*\\.oga"/>
+                <data android:pathPattern=".*\\.opus"/>
+            </intent-filter>
+            <!-- "Open with" for audio files: they open as a recording to practise without sheet
+                 music, or along with the score that is open (OpenedFile). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="application/ogg"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

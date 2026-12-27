@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+  <title>OpenStand</title>
+  <rect width="28" height="28" rx="6.125" fill="#0047AB"/>
+  <g transform="translate(0.71 -0.446) scale(0.2215)">
+    <g fill="none" stroke="#FFF" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="8" d="M16 30C16 24 38 22 60 32C82 22 104 24 104 30V72C104 76 82 74 60 80C38 74 16 76 16 72ZM16 72V74M104 72V74"/>
+      <path stroke-width="9" d="M10 78H110"/>
+      <path stroke-width="8" d="M60 78V108M60 90 38 108M60 90 82 108"/>
+      <path stroke-width="6.5" d="M59.5 59V37C68 39 73 45 72 54"/>
+    </g>
+    <path fill="#FFF" d="M60.084 58.373C61.142 61.63 58.381 65.446 53.916 66.897C49.451 68.347 44.974 66.883 43.916 63.627C42.858 60.37 45.619 56.554 50.084 55.103C54.549 53.653 59.026 55.117 60.084 58.373Z"/>
+  </g>
+</svg>

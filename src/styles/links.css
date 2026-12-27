@@ -1,0 +1,238 @@
+/* "Practice a new song" (src/practice/ui/new-song.js) and its ways in: the top bar's New song
+   button, the row at the top of the library, and the library's no-results offer. */
+
+/* Phones have no room for New song in the top bar: Open opens the chooser there (main.js). */
+@media (max-width: 480px) {
+  .topbar-actions #new-song {
+    display: none;
+  }
+}
+
+/* The library's row: like a score's row (not a .library-row: those are the scores). */
+.library-new-song {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--accent-border);
+  border-radius: 9px;
+  background: light-dark(var(--panel), var(--accent-soft));
+  color: var(--ink);
+  text-align: left;
+}
+
+.library-new-song:hover {
+  background: var(--accent-soft-hover);
+}
+
+.library-new-song > svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  flex: none;
+}
+
+/* Its line says what the chooser offers: on a phone it takes two lines rather than lose its end. */
+.library-new-song .library-copy small {
+  white-space: normal;
+}
+
+/* No scores match: the same words on YouTube. */
+.library-youtube-offer {
+  display: flex;
+  max-width: 100%;
+  margin: -8px auto 24px;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.library-youtube-offer svg {
+  flex: none;
+}
+
+/* The chooser */
+.new-song {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.new-song-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.new-song-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--field);
+  color: var(--ink);
+  text-align: left;
+}
+
+.new-song-choice:hover {
+  background: light-dark(#e7eaee, var(--panel-alt));
+  border-color: var(--edge-hover);
+}
+
+.new-song-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  flex: none;
+}
+
+.new-song-copy {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+
+.new-song-copy strong,
+.new-song-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-song-copy strong {
+  font-size: 13.5px;
+}
+
+.new-song-copy small {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11.5px;
+  /* A choice's line takes a second line on the narrowest phones (340 and 360px: "MP3, WAV, FLAC or
+     another recording") rather than being cut. */
+  white-space: normal;
+}
+
+.new-song-choice > svg:last-child {
+  color: var(--muted);
+  flex: none;
+}
+
+.new-song-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: light-dark(var(--ink), #ffffff);
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.new-song-field .yt-search-row {
+  margin-bottom: 0;
+}
+
+.new-song-field .yt-search-row button {
+  min-width: 64px;
+}
+
+.new-song-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.new-song-progress[hidden] {
+  display: none;
+}
+
+.new-song-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: light-dark(#ced1d6, var(--field));
+  appearance: none;
+  overflow: hidden;
+}
+
+.new-song-progress progress::-webkit-progress-bar {
+  background: light-dark(#ced1d6, var(--field));
+  border-radius: 3px;
+}
+
+.new-song-progress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.new-song-progress span {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.new-song-status {
+  margin: 0;
+  color: light-dark(#3f454f, #c4d1dc);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.new-song-status:empty {
+  display: none;
+}
+
+.new-song-status.error {
+  color: var(--amber-ink);
+}
+
+/* The dialog's title takes focus when the chooser hands over to the YouTube search (main.js
+   searchYouTubeFromChooser): a heading, not a control, so no ring. */
+#dialog-title:focus {
+  outline: none;
+}
+
+/* Touch screens: 44px targets for the chooser's fields and buttons. */
+@media (pointer: coarse) {
+  .new-song-choice {
+    min-height: 54px;
+  }
+
+  .new-song .yt-search-row input,
+  .new-song .yt-search-row button,
+  .new-song-progress button,
+  .library-youtube-offer {
+    min-height: 44px;
+  }
+}
+
+/* A short screen (a phone with its keyboard up): one line per choice, so the field being typed in
+   and what it says stay in view. */
+@media (max-height: 560px) {
+  .new-song {
+    gap: 10px;
+  }
+
+  .new-song-copy small {
+    display: none;
+  }
+
+  .new-song-choice {
+    min-height: 44px;
+    padding-block: 3px;
+  }
+
+  .new-song-icon {
+    width: 32px;
+    height: 32px;
+  }
+}

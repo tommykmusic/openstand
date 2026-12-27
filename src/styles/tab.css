@@ -1,0 +1,286 @@
+/* Bouzouki TAB: the "TAB" switch beside the instrument view in the deck, the
+   caret that opens its options, and the options popover (src/practice/ui/tab-panel.js).
+   As in style.css, every :popover-open selector sits in a rule of its own: an engine without the
+   Popover API drops such a rule whole, and the options then open in the app's dialog instead. */
+
+/* One pill, two parts: the switch ("TAB", aria-pressed) and the caret that opens the options. They
+   take deck-toggle's look; the icon-only toggle width of narrow decks does not apply here. */
+.tab-split {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.tab-split .tab-toggle {
+  width: auto;
+  min-width: 40px;
+  padding: 0 9px;
+  justify-content: center;
+  border-radius: 6px 0 0 6px;
+  letter-spacing: 0.04em;
+}
+
+.tab-split .tab-options-btn {
+  width: 24px;
+  min-width: 24px;
+  padding: 0;
+  justify-content: center;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 0;
+  color: var(--muted);
+}
+
+.tab-split .tab-options-btn.active {
+  color: var(--accent-hi);
+}
+
+.tab-split .tab-options-btn[aria-expanded="true"] {
+  background: var(--control-hover);
+  color: var(--ink);
+}
+
+/* The focus ring of one part is drawn over the other. */
+.tab-split > button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* Closed, the popover takes no room in the deck. */
+.tab-pop:not(:popover-open) {
+  display: none;
+}
+
+@supports not selector(:popover-open) {
+  .tab-split .tab-pop {
+    display: none;
+  }
+}
+
+.tab-pop.deck-pop:popover-open {
+  display: block;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 10px 12px 11px;
+}
+
+/* The options: the instrument row under the title, Melody only, then Octave and Frets with their labels
+   beside them, and the status line. Also shown in the app's dialog where there is no Popover API. */
+.tab-pop-body {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 12px;
+}
+
+.tab-pop-title,
+.tab-seg-instrument,
+.tab-melody,
+.tab-pop-status {
+  grid-column: 1 / -1;
+}
+
+.tab-pop-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 760;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tab-pop-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tab-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tab-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--edge-strong);
+  background: light-dark(var(--panel), var(--panel-alt));
+  color: light-dark(#454c55, #bccad6);
+  font-size: 12px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.tab-choice:hover {
+  background: var(--control-hover);
+  color: light-dark(var(--ink), #ffffff);
+}
+
+.tab-choice[aria-pressed="true"] {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+.tab-choice-tuning {
+  font-weight: 560;
+  opacity: 0.85;
+}
+
+.tab-seg-maxFret .tab-choice {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Melody only is a switch of its own: a box that is ticked while it is on. */
+.tab-melody {
+  justify-self: start;
+}
+
+.tab-check {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 2px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.75;
+}
+
+.tab-melody[aria-pressed="true"] .tab-check {
+  opacity: 1;
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--accent-dim);
+}
+
+.tab-pop-status {
+  margin: 2px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+/* In the app's dialog (no Popover API): the same options, a little more room. */
+#dialog-content > .tab-pop-body {
+  gap: 10px 12px;
+}
+
+/* Touch screens: the switch and the caret get larger targets than they are drawn, so the deck does not
+   grow, and neither covers any part of another control's target (nor each other's): up and down they
+   reach 3px into the 6px gaps between the deck's rows, where the targets of the row beside stop; the
+   switch reaches 3px left into the 4px gap beside the View menu, the caret 6px right into the deck's
+   edge. The insets count from inside the border (1px, drawn thinner on dense screens). The popover's
+   choices are 40px tall. */
+@media (pointer: coarse) {
+  .practice-deck .tab-split .tab-toggle::before {
+    inset: -4px 0 -4px -4px;
+  }
+
+  .practice-deck .tab-split .tab-options-btn::before {
+    inset: -4px -7px -4px 0;
+  }
+
+  .tab-choice {
+    height: 40px;
+  }
+}
+
+/* Phones held upright: the TAB control is on the deck's last row, 6px from the View menu (deck.css).
+   Its targets reach 3px up into the gap over the row and 8px down, to the screen's edge (the insets
+   count from inside the 1px border); the switch (40px) reaches 5px left into the gap, for a 44px tap,
+   and the caret (24px) 6px right. */
+@media (pointer: coarse) and (max-width: 680px) and (min-height: 501px), (pointer: coarse) and (max-width: 680px) and (orientation: portrait) {
+  .practice-deck .tab-split .tab-toggle::before {
+    inset: -3px 0 -8px -6px;
+  }
+
+  .practice-deck .tab-split .tab-options-btn::before {
+    inset: -3px -7px -8px 0;
+  }
+}
+
+/* Short landscape screens (phones on their side): Octave and Frets share a row, and on touch screens
+   the choices are 36px tall, so the options fit above the switch instead of covering it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tab-pop-body {
+    grid-template-columns: repeat(3, max-content) minmax(0, 1fr);
+  }
+
+  .tab-seg-octaveShift {
+    margin-right: 6px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .tab-choice {
+    height: 36px;
+  }
+}
+
+/* Phones held upright: the TAB control is as tall as the deck's last row. Its width, and the widths of
+   the menus beside it, are set in deck.css. On YouTube (any recording source) the Lead menu is hidden
+   and View and TAB keep the last row with the sources. */
+@media (max-width: 680px) and (min-height: 501px), (max-width: 680px) and (orientation: portrait) {
+  .practice-deck > .sound-view-group > .tab-split,
+  .tab-split .tab-toggle,
+  .tab-split .tab-options-btn {
+    align-self: stretch;
+    height: auto;
+  }
+
+  body.source-recording .practice-deck > .sound-view-group:has(> .tab-split:not([hidden])) {
+    flex-basis: 180px;
+  }
+}
+
+/* Tablets from 820 to 899px wide: the key, the sources, the Lead sound, View and the TAB control share the
+   deck's second row, and beside the TAB control the three sources' names no longer fit (they do again
+   from 900px). The sources show their icons there, as from 800 to 819px (foundation.css); their names
+   stay as the buttons' names and tooltips. */
+@media (min-width: 820px) and (max-width: 899.98px) and (min-height: 501px), (min-width: 820px) and (max-width: 899.98px) and (orientation: portrait) {
+  .practice-deck:has(> .sound-view-group > .tab-split:not([hidden])) .seg-btn {
+    width: calc(var(--ctl) + 4px);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .practice-deck:has(> .sound-view-group > .tab-split:not([hidden])) .seg-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Tablets from 681 to 767px wide: the second row (key, sources, Lead sound, View and the TAB control) is a
+   few pixels short beside the TAB control, more so with a transposed key. The key drops its icon (the
+   group and the menu keep their names), and the Lead menu drops its instrument icon, as on phones, and
+   takes the width of its longest sound, so the deck keeps two rows on every source and key. */
+@media (min-width: 681px) and (max-width: 767px) and (min-height: 501px), (min-width: 681px) and (max-width: 767px) and (orientation: portrait) {
+  .practice-deck:has(> .sound-view-group > .tab-split:not([hidden])) .key-group .deck-icon-label {
+    display: none;
+  }
+
+  .practice-deck:has(> .sound-view-group > .tab-split:not([hidden])) > .sound-view-group .icon-select {
+    min-width: 0;
+  }
+
+  .practice-deck:has(> .sound-view-group > .tab-split:not([hidden])) > .sound-view-group .select-lead-icon {
+    display: none;
+  }
+
+  .practice-deck:has(> .sound-view-group > .tab-split:not([hidden])) > .sound-view-group .icon-select select {
+    padding-left: 9px;
+  }
+}

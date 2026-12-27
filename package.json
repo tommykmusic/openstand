@@ -1,0 +1,48 @@
+{
+  "name": "openstand",
+  "productName": "OpenStand",
+  "version": "1.0.0",
+  "description": "A practice player for sheet music, recordings and YouTube, with bouzouki tablature and a strobe tuner.",
+  "author": "Tommy Kavounidis",
+  "license": "MIT",
+  "homepage": "https://github.com/tommykmusic/openstand",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tommykmusic/openstand.git"
+  },
+  "bugs": "https://github.com/tommykmusic/openstand/issues",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "build:worklet": "node scripts/build-stretch-worklet.mjs",
+    "build:yt-pitch": "node scripts/build-yt-pitch.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "desktop": "electron .",
+    "package:windows": "node scripts/package-windows.mjs",
+    "package:android": "powershell -ExecutionPolicy Bypass -File scripts/package-android.ps1",
+    "sign:android": "powershell -ExecutionPolicy Bypass -File scripts/sign-android.ps1",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node tests/e2e/run.mjs",
+    "pree2e": "npm run build",
+    "prepackage:windows": "npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "fflate": "^0.8.2",
+    "lucide": "^1.87.0",
+    "opensheetmusicdisplay": "1.9.9",
+    "signalsmith-stretch": "1.3.2"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "playwright-core": "^1.65.2",
+    "rcedit": "^5.0.2",
+    "vite": "^8.4.1"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
+  }
+}

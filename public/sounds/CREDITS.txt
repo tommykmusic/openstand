@@ -1,0 +1,29 @@
+Sound recordings
+
+Bouzouki
+Single notes on the A and D courses, recorded by Tommy Kavounidis.
+
+Piano, violin, acoustic guitar and electric bass
+From tonejs-instruments by Nicholaus P. Brosowsky, under CC BY 3.0.
+Its piano and violin come from Versilian Studios Chamber Orchestra 2
+Community Edition, its acoustic guitar from the University of Iowa Musical
+Instrument Samples and its electric bass from Karoryfer Samples.
+https://github.com/nbrosowsky/tonejs-instruments
+https://creativecommons.org/licenses/by/3.0/
+
+Drums and percussion
+Virtuosity Drums by Versilian Studios and Karoryfer Samples, under CC0 1.0.
+https://github.com/sfzinstruments/virtuosity_drums
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Accordion and vocal
+From the FluidR3_GM soundfont by Frank Wen, as rendered in
+midi-js-soundfonts by Benjamin Gleitzman, under CC BY 3.0.
+https://github.com/gleitz/midi-js-soundfonts
+https://creativecommons.org/licenses/by/3.0/us/
+
+Changes made for OpenStand
+Selected notes were trimmed, adjusted in level, mixed to mono and joined
+into one compressed file for each instrument. The violin notes have
+crossfaded sustain loops. The app plays the pitches in between by changing
+the speed of the nearest recording.

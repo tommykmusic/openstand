@@ -1,0 +1,77 @@
+/* Settings (src/practice/ui/settings-panel.js): the look of the app, one of three. */
+.look-setting {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* As the headings in the app's dialog (#dialog-content h3). */
+.look-setting legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: light-dark(var(--ink), #ffffff);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.look-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.look-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 9px;
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.look-choice:hover {
+  border-color: light-dark(#636974, #6e7683);
+}
+
+.look-choice input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.look-choice svg {
+  color: var(--muted);
+}
+
+/* The radio says which is chosen; its box says it again. */
+.look-choice:has(input:checked) {
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+}
+
+.look-choice:has(input:checked) svg {
+  color: var(--accent);
+}
+
+.look-setting .setting-sub {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+/* Phones: the three under each other. */
+@media (max-width: 440px) {
+  .look-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

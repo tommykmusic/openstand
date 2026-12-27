@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+  <title>OpenStand</title>
+  <rect width="28" height="28" rx="6.125" fill="#0047AB"/>
+  <path fill="#FFF" d="M5 4H11V5H13V6H15V5H17V4H23V5H24V6H25V16H26V18H15V25H13V18H2V16H3V6H4V5H5ZM5 6V16H23V6H17V7H15V9H14V14H13V15H10V13H11V12H13V7H11V6ZM15 9H16V10H15ZM16 10H17V12H16Z"/>
+  <path fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round" d="M14 19.6 9.2 24M14 19.6 18.8 24"/>
+</svg>

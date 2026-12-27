@@ -1,0 +1,43 @@
+name: Something doesn't work
+description: Tell us about a mistake in OpenStand.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen too?
+      placeholder: |
+        1. Open Nine Lanterns from the library
+        2. Press Loop
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where do you use OpenStand?
+      options:
+        - Windows
+        - Android phone
+        - Android tablet
+        - Built it myself (say where below)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Version and device
+      placeholder: OpenStand 1.0.0, Galaxy Tab S9, Android 16
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Please don't attach sheet music or recordings that belong to someone else, or anything
+        private. If it only goes wrong with one score, describe the score, or make a small one with notes of your own
+        that shows the same problem.

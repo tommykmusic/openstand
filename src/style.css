@@ -3726,6 +3726,37 @@ body.source-recording #instrument-dock .inst-title::after {
   }
 }
 
+@media (forced-colors: active) {
+  /* Override the individual YouTube and Recording colours as well as the default source. */
+  .seg-btn[aria-pressed="true"],
+  .speed-chips button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight;
+    box-shadow: none;
+    outline-color: CanvasText;
+  }
+
+  /* Let the browser draw the track and thumb when the custom gradient is suppressed. */
+  #volume {
+    appearance: auto;
+    accent-color: auto;
+    background: revert;
+  }
+
+  #volume::-webkit-slider-runnable-track,
+  #volume::-webkit-slider-thumb {
+    all: revert;
+  }
+
+  #volume::-moz-range-track,
+  #volume::-moz-range-progress,
+  #volume::-moz-range-thumb {
+    all: revert;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

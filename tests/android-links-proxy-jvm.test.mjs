@@ -7,28 +7,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { deflateSync, gzipSync } from "node:zlib";
 import { ipBytes, isPrivateHost } from "../desktop/links-proxy.mjs";
+import { jdkTools } from "./helpers/jdk.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const run = promisify(execFile);
-
-// A JDK's bin folder: JAVA_HOME's, else the first on PATH with javac; null when there is none.
-// java is taken from the same folder as javac.
-const exe = process.platform === "win32" ? ".exe" : "";
-const jdkBin = [process.env.JAVA_HOME && join(process.env.JAVA_HOME, "bin"), ...(process.env.PATH || "").split(delimiter)]
-  .filter(Boolean)
-  .find((folder) => existsSync(join(folder, "javac" + exe)) && existsSync(join(folder, "java" + exe)));
-const javac = jdkBin && join(jdkBin, "javac" + exe);
-const java = jdkBin && join(jdkBin, "java" + exe);
-const skip = !jdkBin && "no Java on this computer";
+const { javac, java, skip } = jdkTools();
 
 const audio = Buffer.from(Array.from({ length: 4000 }, (_, i) => (i * 7) % 256));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");

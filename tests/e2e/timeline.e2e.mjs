@@ -814,7 +814,17 @@ const bpm100 = Number(await page.inputValue("#tempo-input"));
     { l, toasts: await toasts() },
   );
 
-  // Loop while it plays: A where it plays, then B.
+  // Loop while it plays: A where it plays, then B. Where that is, is read as each press arrives: on a busy
+  // computer the two come further apart.
+  await page.evaluate(() => {
+    const at = (window.loopPresses = []);
+    const press = (event) => {
+      if (!event.target.closest("#loop-toggle")) return;
+      at.push(Number(document.querySelector("#seek").value));
+      if (at.length === 2) removeEventListener("click", press, true);
+    };
+    addEventListener("click", press, true);
+  });
   await seekTo(1);
   await page.click("#play");
   await untilPlay("Pause");
@@ -835,18 +845,20 @@ const bpm100 = Number(await page.inputValue("#tempo-input"));
   await page.waitForTimeout(200);
   const set = await loopNow();
   const [sa, sb] = parseRange(set.bar) || [NaN, NaN];
+  const [pa, pb] = await page.evaluate(() => window.loopPresses);
   check(
     "Loop again sets B where it plays: the loop plays on at once and says so (“Looping 0:01.3–0:02.5”)",
     set.pressed === "true" &&
       !set.armed &&
+      Math.abs(sa - pa) <= 0.5 &&
+      Math.abs(sb - pb) <= 0.5 &&
       sb - sa >= 0.9 &&
-      sb - sa <= 1.8 &&
       Math.abs(Number(/^A–B (\d+\.\d)s$/.exec(set.label)?.[1]) - (sb - sa)) <= 0.11 &&
       set.play === "Pause" &&
       (await toasts()).includes(`Looping ${clockTime(sa)}–${clockTime(sb)}`),
-    { bar: set.bar, label: set.label, toasts: await toasts() },
+    { bar: set.bar, label: set.label, presses: [pa, pb], toasts: await toasts() },
   );
-  const after = await sample(2600);
+  const after = await sample(1400 + 1000 * (sb - sa || 1));
   check("… and wraps back to A while it plays", wrapsIn(after, { a: sa, b: sb }).length >= 1 && after.every((x) => x.play === "Pause"), wrapsIn(after, { a: sa, b: sb }));
   await page.click("#play");
   await untilPlay("Play");

@@ -107,7 +107,7 @@ await page.waitForSelector(".engraving-measure", { timeout: 40000 });
 await page.waitForTimeout(800);
 
 const shot = (name) => page.screenshot({ path: join(out, name + ".png") });
-// Some controls sit in a popover on smaller screens (the top bar's "More" menu at ≤480px).
+// Some controls sit in a popover on smaller screens (the top bar's "More" menu under 540px).
 async function reach(sel, opener) {
   if (!(await page.isVisible(sel))) {
     await page.click(opener);

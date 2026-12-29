@@ -3,9 +3,9 @@
 //
 // <html data-look> holds the look that shows: the stylesheets' light-dark() colours go by it (style.css),
 // and onChange tells what is drawn on canvases (the waveforms). The choice is kept in the page. The app
-// around the page is told too, for what the page cannot colour: on Windows the title bar, the menus and
-// the window before its page has loaded (desktop/look.mjs); on Android the system bars, the launch screen
-// and Android's own dialogs (PracticeActivity.java).
+// around the page is told too, for what the page cannot colour: on Windows the title bar, and the window
+// before its page has loaded (desktop/look.mjs); on Android the system bars, the launch screen and
+// Android's own dialogs (PracticeActivity.java).
 
 export const LOOK_KEY = "openstand-look"; // nothing saved: System
 export const LOOKS = ["system", "light", "dark"];
@@ -51,6 +51,14 @@ export function createLook(win = window) {
   // Android takes a choice only with the page's token, which comes when the page has loaded: what was
   // chosen before that, or saved without the app hearing of it, is told then.
   win.addEventListener("openstand-bridge-ready", tellApp);
+  // Chosen in another copy of the app: on Android, a file opened from the Files app starts a second one.
+  win.addEventListener("storage", (event) => {
+    if (event.key !== LOOK_KEY) return;
+    choice = LOOKS.includes(event.newValue) ? event.newValue : "system";
+    tellApp();
+    shown = ""; // the listeners hear of it even if the same look goes on: an open Settings ticks the choice
+    show();
+  });
   show();
   tellApp();
 
@@ -73,7 +81,8 @@ export function createLook(win = window) {
       tellApp();
       show();
     },
-    // listener(shown) on every change of the look that shows. Returns a function that ends it.
+    // listener(shown) on every change of the look that shows, and of the choice in another copy of the
+    // app. Returns a function that ends it.
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

@@ -400,9 +400,9 @@ async function layoutLimits(label, { recording = false } = {}) {
   check("The Recording button's tooltip: “Your own recording file (Ctrl+3)”, with its key", sources[2]?.title === "Your own recording file (Ctrl+3)", sources[2]?.title);
   const tag = await keyTagNow();
   check("Sounds has no Key tag", !tag.shown && !tag.describedBy, tag);
-  // On phones (480px and below) Open opens Practice a new song, which offers a score file and an audio
+  // On phones (under 540px) Open opens Practice a new song, which offers a score file and an audio
   // file (tests/e2e/links.e2e.mjs); its file chooser is the same.
-  const open = await page.evaluate(() => ({ label: document.querySelector("#open").getAttribute("aria-label"), accept: document.querySelector("#file").accept, narrow: matchMedia("(max-width: 480px)").matches }));
+  const open = await page.evaluate(() => ({ label: document.querySelector("#open").getAttribute("aria-label"), accept: document.querySelector("#file").accept, narrow: matchMedia("(max-width: 539.98px)").matches }));
   check(open.narrow ? "Open (Practice a new song on phones) takes a score or an audio file" : "Open takes a score or an audio file",
     (open.narrow ? open.label === "Practice a new song" : /audio/.test(open.label)) && /\.musicxml/.test(open.accept) && /audio\/\*/.test(open.accept) && /\.mp3/.test(open.accept), open);
 }

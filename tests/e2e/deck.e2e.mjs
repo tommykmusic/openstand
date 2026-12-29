@@ -16,9 +16,10 @@
 // target (where a click or a tap reaches the control) at least 24×24px, and on phones Play, Loop, the
 // sources and Tap at least 44×44px; on touch screens a loop's grips have 44×44px boxes; every label
 // whole (no ellipsis or clipped text, the status line within its two lines; a select's chosen name in
-// full, and the widest name the key menu can show put in for a moment); nothing covering a control, a
-// loop's grips included wherever they can stand on the timeline; every control on screen; the YouTube
-// player at least 200×200 and in full view; every popover inside the window and clear of the button
+// full, and the widest name the key menu can show put in for a moment; in the top bar the key, the meter
+// and the number of bars, with the demo's); nothing covering a control, a loop's grips included wherever
+// they can stand on the timeline; every control on screen; the YouTube player at least 200×200 and in
+// full view; every popover inside the window and clear of the button
 // that opened it; the score at least 80px tall, and 30% of the window while not syncing (a Recording
 // session's waveform at least 80px); on phones and tablets held upright, the deck's Tab order as it
 // reads (rows top to bottom, each left to right); in sync mode, the bar's Tab order as it reads. Also:
@@ -472,6 +473,10 @@ function probe({ popover = null, opener = null, primary = [] }) {
     const room = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (textWidth(e, text) > room + 0.5) cut.push(`${nameOf(e)} “${text}”`);
   }
+  // In the top bar the title may end in an ellipsis; the key, the meter and the bars are whole.
+  const details = document.querySelector(".metadata");
+  for (const e of details.querySelectorAll("#key, #meter, #measure-count"))
+    if (shown(e) && B(e).right > B(details).right + 0.5) cut.push(`top bar “${e.textContent}”`);
   const USER = "#rec-title, #yt-channel, .inst-title";
   const textRoots = popover ? scope : [...scope, document.querySelector("#status")].filter(shown);
   for (const top of textRoots)
@@ -1053,7 +1058,7 @@ if (wanted(ytSession.id)) {
   await setSize(BASE);
   await closePopovers();
   if (await page.evaluate(() => document.querySelector("#dialog").open)) await page.keyboard.press("Escape");
-  const chooser = (await page.evaluate(() => matchMedia("(max-width: 480px)").matches)) ? "#open" : "#new-song";
+  const chooser = (await page.evaluate(() => matchMedia("(max-width: 539.98px)").matches)) ? "#open" : "#new-song";
   await page.click(chooser);
   const dialog = await waitFor(() => document.querySelector("#dialog").open && document.querySelector("#new-song-link"), null, 5000);
   if (dialog) {

@@ -1,8 +1,8 @@
 /* "Practice a new song" (src/practice/ui/new-song.js) and its ways in: the top bar's New song
    button, the row at the top of the library, and the library's no-results offer. */
 
-/* Phones have no room for New song in the top bar: Open opens the chooser there (main.js). */
-@media (max-width: 480px) {
+/* Phones have no room for New song in the top bar: Open opens the chooser there (main.js, phoneTopBar). */
+@media (max-width: 539.98px) {
   .topbar-actions #new-song {
     display: none;
   }

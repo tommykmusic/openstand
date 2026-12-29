@@ -59,7 +59,8 @@ await page.waitForTimeout(800);
 const txt = (sel) => page.evaluate((s) => document.querySelector(s)?.textContent?.trim() ?? null, sel);
 const shot = (name) => page.screenshot({ path: join(out, name + ".png") });
 // Some controls sit in a popover on smaller screens: the speed presets (behind the gauge button
-// below 1360px) and Tuner, Print, Part sounds and the guide (the top bar's "More" menu at ≤480px).
+// below 1360px) and Tuner, Print, Part sounds, Settings and the guide (the top bar's "More" menu under
+// 540px).
 async function reach(sel, opener) {
   if (!(await page.isVisible(sel))) {
     await page.click(opener);

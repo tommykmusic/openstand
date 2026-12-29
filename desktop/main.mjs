@@ -206,8 +206,8 @@ else {
       },
     );
 
-    // Dark, light, or as Windows is set (Settings in the page, src/look.js). This colours what the page
-    // cannot, the title bar and the menus, and is what prefers-color-scheme says in the page.
+    // Dark, light, or as Windows is set (Settings in the page, src/look.js). This colours the title bar,
+    // which the page cannot, and is what prefers-color-scheme says in the page.
     const lookFile = join(app.getPath("userData"), "look.txt");
     nativeTheme.themeSource = readLook(lookFile);
     const background = () => BACKGROUND[nativeTheme.shouldUseDarkColors ? "dark" : "light"];

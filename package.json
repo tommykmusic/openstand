@@ -1,7 +1,7 @@
 {
   "name": "openstand",
   "productName": "OpenStand",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A practice player for sheet music, recordings and YouTube, with bouzouki tablature and a strobe tuner.",
   "author": "Tommy Kavounidis",
   "license": "MIT",

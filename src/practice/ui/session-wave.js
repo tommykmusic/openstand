@@ -7,8 +7,8 @@
 //
 //   const wave = createSessionWave(element, { onSeek, onLoop });
 //   wave.draw({ peaks: (count) => Float32Array, duration, current, loop: { a, b, on } | null, note, colors });
-
-import { WAVE_COLORS } from "./timeline-canvas.js";
+//
+// colors: a set of WAVE_COLORS (timeline-canvas.js), as on the deck's timeline.
 
 // A press that moves less than this is a click; more is a drag that marks a loop.
 const DRAG_PX = 6;
@@ -17,8 +17,7 @@ const BAR = 4; // px per bar: 3 px of bar, 1 px of gap
 export function createSessionWave(element, { onSeek, onLoop }) {
   const canvas = element.querySelector("canvas");
   const note = element.querySelector(".session-wave-note");
-  // colors: a set of WAVE_COLORS, the deck's timeline's own.
-  let state = { peaks: null, duration: 0, current: 0, loop: null, note: "", colors: WAVE_COLORS.dark };
+  let state = { peaks: null, duration: 0, current: 0, loop: null, note: "", colors: null }; // until draw()
   let drag = null; // { id, x0, x1, moved }
 
   const box = () => canvas.getBoundingClientRect();
@@ -32,7 +31,7 @@ export function createSessionWave(element, { onSeek, onLoop }) {
   function render() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || !state.colors) return;
     const scale = window.devicePixelRatio || 1;
     if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
       canvas.width = Math.round(w * scale);

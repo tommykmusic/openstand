@@ -18,10 +18,13 @@ It was made for bouzouki players, and it works just as well for guitar, violin, 
 | | |
 | --- | --- |
 | **Windows 10 or 11** (64-bit) | [OpenStand-Windows.zip](https://github.com/tommykmusic/openstand/releases/latest/download/OpenStand-Windows.zip) |
-| **Android 8 or newer** | The app is ready, and its download follows here very soon. |
+| **Android 8 or newer** | [OpenStand-Android.apk](https://github.com/tommykmusic/openstand/releases/latest/download/OpenStand-Android.apk) |
 
 **Windows:** unzip the whole folder and start `OpenStand.exe`. Windows may warn that it doesn't recognize the app,
 because the app isn't code-signed yet. Choose **More info**, then **Run anyway**.
+
+**Android:** open the downloaded file on your phone or tablet. Android asks you to allow installs from the browser or
+file manager you opened it with.
 
 OpenStand has no ads, no account and no tracking of its own. [PRIVACY.md](PRIVACY.md) says what stays on your device
 (nearly everything) and what doesn't.

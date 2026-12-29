@@ -23,7 +23,7 @@ contextBridge.exposeInMainWorld("openstand", {
   setYouTubeKeyChange(on) {
     ipcRenderer.send("youtube-key-change", on === true);
   },
-  // "system", "light" or "dark", chosen in Settings (src/look.js), for the title bar and the menus.
+  // "system", "light" or "dark", chosen in Settings (src/look.js), for the title bar and the window.
   setLook(look) {
     ipcRenderer.send("look", look);
   },

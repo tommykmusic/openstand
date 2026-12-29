@@ -103,6 +103,25 @@ test("Android: the look is the tablet's as the app says it, and a choice goes wi
   assert.equal(shows(), "dark");
 });
 
+test("a look chosen in another copy of the app shows here too, as the choice", () => {
+  const { win, store, heard, shows } = fakeWindow({ system: "light" });
+  const look = createLook(win);
+  const elsewhere = (key, newValue) => win.dispatchEvent(Object.assign(new Event("storage"), { key, newValue }));
+  elsewhere(LOOK_KEY, "dark");
+  assert.deepEqual([look.choice, shows(), heard], ["dark", "dark", ["system", "dark"]]);
+  elsewhere("openstand-volume", "light");
+  assert.equal(look.choice, "dark");
+  elsewhere(LOOK_KEY, null);
+  assert.deepEqual([look.choice, shows()], ["system", "light"]);
+  const told = [];
+  look.onChange((shown) => told.push([shown, look.choice]));
+  elsewhere(LOOK_KEY, "light");
+  assert.deepEqual(told, [["light", "light"]], "the same look goes on, but an open Settings has to tick Light");
+  elsewhere(LOOK_KEY, "sepia");
+  assert.equal(look.choice, "system");
+  assert.equal(store.size, 0, "the copy it was chosen in has saved it");
+});
+
 test("an app from before the setting: the page still has it", () => {
   const { win, shows } = fakeWindow({ system: "light" });
   win.openstand = {};
@@ -125,6 +144,8 @@ test("Windows: the choice is kept beside the app's data; System, a missing file 
       shell.saveLook(file, look);
       assert.equal(shell.readLook(file), look);
     }
+    writeFileSync(file, "light\r\n"); // edited by hand
+    assert.equal(shell.readLook(file), "light");
     shell.saveLook(file, "system");
     assert.equal(existsSync(file), false);
     shell.saveLook(file, "system");
@@ -176,10 +197,11 @@ function outsideLightDark(value) {
 }
 
 test("every colour in the stylesheets has a light and a dark value, but for the parts that keep one look", () => {
-  // The score's paper; the count-in, the neck and the tuner's meter; the piano's keys; the video's box and
-  // stills; what lies on a fill that is the same in both looks (the armed loop's amber, Tap bar's cobalt).
+  // The score's paper; the count-in, the neck and the tuner's meter; the piano's keys; the video's box;
+  // what lies on a fill that is the same in both looks (the armed loop's amber, Tap bar's cobalt); and
+  // behind dialogs, where there is a rule for each look.
   const oneLook =
-    /^(\.paper-scroll|\.engraving-|\.loop-(handle|pill)|\.count-|\.fretboard-neck|\.fret-|\.bouzouki-board|\.string-label|\.(white|black|piano)-key|\.key-c-label|\.tuner-(meter|note|track|needle|status|temper-tag|drag|lamp|strobe-off|readout|level)\b|\.yt-video-box|\.yt-result-row img|\.sync-key|\.wave\[data-loop="armed"\]|:root\[data-look="light"\] dialog::backdrop)|^@media print|print-ready/;
+    /^(\.paper-scroll|\.engraving-|\.loop-(handle|pill)|\.count-|\.fretboard-neck|\.fret-|\.bouzouki-board|\.string-label|\.(white|black|piano)-key|\.key-c-label|\.tuner-(meter|note|track|needle|status|temper-tag|drag|lamp|strobe-off|readout|level)\b|\.yt-video-box|\.sync-key|\.wave\[data-loop="armed"\]|(:root\[data-look="light"\] )?dialog::backdrop)|^@media print|print-ready/;
   const odd = [];
   for (const name of stylesheets) {
     for (const [around, declaration] of declarations(read(join("src", name)))) {
@@ -189,6 +211,9 @@ test("every colour in the stylesheets has a light and a dark value, but for the 
     }
   }
   assert.deepEqual(odd, []);
+  // Behind dialogs: before Chromium 122 a ::backdrop reads no variables, so each look has a plain rule.
+  const behind = declarations(read("src/style.css")).filter(([around, declaration]) => around.endsWith("dialog::backdrop") && /^background: rgba\(/.test(declaration));
+  assert.deepEqual(behind.map(([around]) => around), ["dialog::backdrop", ':root[data-look="light"] dialog::backdrop']);
 });
 
 test("a part with a look of its own gets the colours of that look: it is in the tokens' rule", () => {
@@ -203,20 +228,30 @@ test("a part with a look of its own gets the colours of that look: it is in the 
   assert.deepEqual([...tokens].sort(), [...parts, ":root"].sort());
 });
 
+test("the top bar's tools go into the More menu at one width everywhere", () => {
+  assert.match(read("src/style.css"), /@media \(min-width: 540px\) \{\s+\.topbar-more:not\(:popover-open\)[\s\S]+?@media \(max-width: 539\.98px\) \{\s+\.topbar-actions \.more-btn/);
+  assert.match(read("src/styles/links.css"), /@media \(max-width: 539\.98px\) \{\s+\.topbar-actions #new-song/);
+  assert.match(read("src/main.js"), /phoneTopBar = window\.matchMedia\("\(max-width: 539\.98px\)"\)/);
+});
+
 test("both looks of the waveforms have every colour, and the app's background is the same everywhere", () => {
   assert.deepEqual(Object.keys(WAVE_COLORS.light), Object.keys(WAVE_COLORS.dark));
   const [, light, dark] = read("src/style.css").match(/--bg: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/);
   assert.deepEqual(shell.BACKGROUND, { light, dark });
   assert.match(read("src/look.js"), new RegExp(`BACKGROUND = \\{ light: "${light}", dark: "${dark}" \\}`));
+  assert.ok(read("index.html").includes(`<meta name="theme-color" content="${dark}">`), "until look.js runs");
   const colors = read("android/app/src/main/res/values/colors.xml");
   assert.match(colors, new RegExp(`name="background_light_look">${light}<`, "i"));
   assert.match(colors, new RegExp(`name="background_dark_look">${dark}<`, "i"));
 });
 
+const JAVA = "android/app/src/main/java/io/github/tommykmusic/openstand/PracticeActivity.java";
+
 test("Android: the choice needs the page's token, the activity hears the tablet's change, and Android darkens nothing itself", () => {
-  const java = read("android/app/src/main/java/io/github/tommykmusic/openstand/PracticeActivity.java");
+  const java = read(JAVA);
   assert.match(java, /public void setLook\(final String choice, final String token\) \{\s+if \(!bridgeToken\.equals\(token\) \|\| !LOOKS\.contains\(choice\)\) return;/);
   assert.match(java, /List<String> LOOKS = Arrays\.asList\("system", "light", "dark"\);/);
+  assert.match(java, /private volatile boolean systemDark;/, "the page asks for it on another thread");
   assert.match(java, /evaluateJavascript\("window\.dispatchEvent\(new Event\('openstand-system-look'\)\);", null\)/);
   assert.match(java, /window\.__openstandBridgeToken="[\s\S]{0,80};window\.dispatchEvent\(new Event\('openstand-bridge-ready'\)\);"/);
   const manifest = read("android/app/src/main/AndroidManifest.xml");
@@ -225,5 +260,40 @@ test("Android: the choice needs the page's token, the activity hears the tablet'
   const styles = read("android/app/src/main/res/values/styles.xml");
   assert.equal(styles.match(/<item name="android:forceDarkAllowed">false<\/item>/g).length, 2);
   assert.match(styles, /<style name="LaunchLook" parent="LightLook"\/>/);
-  assert.match(read("android/app/src/main/res/values-night/styles.xml"), /<style name="LaunchLook" parent="DarkLook"\/>/);
+  for (const [name, parent, light] of [["LightLook", "Theme.Material.Light.NoActionBar", true], ["DarkLook", "Theme.Material.NoActionBar", false]]) {
+    const [, style] = styles.match(new RegExp(`<style name="${name}" parent="@android:style/${parent}">([\\s\\S]*?)</style>`));
+    for (const bar of ["Status", "Navigation"]) assert.ok(style.includes(`<item name="android:windowLight${bar}Bar">${light}</item>`), `${name}: ${bar}`);
+  }
+  // Only the launch screen goes by the tablet: the two looks are the same by day and by night.
+  assert.equal(read("android/app/src/main/res/values-night/styles.xml").replace(/\s+/g, " ").trim(), '<resources> <style name="LaunchLook" parent="DarkLook"/> </resources>');
+});
+
+test("Android: the look is there before the page, and each step comes in its order", () => {
+  const java = read(JAVA);
+  // A method's body holds these parts, in this order.
+  const inOrder = (start, ...parts) => {
+    const from = java.indexOf(start);
+    assert.ok(from > 0, start);
+    const body = java.slice(from, java.indexOf("\n    }\n", from));
+    let at = 0;
+    for (const part of parts) {
+      at = body.indexOf(part, at);
+      assert.ok(at > 0, `${start} … ${part}`);
+      at += part.length;
+    }
+  };
+  inOrder("public void onCreate(Bundle state)", 'getString(LOOK, "system")', 'look = LOOKS.contains(saved) ? saved : "system";', "tellAndroid();",
+    "systemDark = isNight(getResources().getConfiguration());", "showLook();", "web = new WebView(this);", "web.setBackgroundColor(baseColor);", "web.loadUrl(HOME);");
+  inOrder("private void chooseLook(String choice)", "if (choice.equals(look)) return;", "look = choice;", "putString(LOOK, choice)", "tellAndroid();", "showLook();");
+  // Android 12 and later keep it too: AUTO is "as the tablet is set".
+  inOrder("private void tellAndroid()", "if (Build.VERSION.SDK_INT < 31) return;", 'setApplicationNightMode("dark".equals(look) ? UiModeManager.MODE_NIGHT_YES',
+    '"light".equals(look) ? UiModeManager.MODE_NIGHT_NO : UiModeManager.MODE_NIGHT_AUTO)');
+  // The bars' icons: before Android 15 by the window's old flags, which a light theme sets and Android 11 goes on reading.
+  inOrder("private void showLook()", 'boolean dark = "system".equals(look) ? systemDark : "dark".equals(look);', "setTheme(dark ? R.style.DarkLook : R.style.LightLook);",
+    "if (Build.VERSION.SDK_INT >= 35) {", "setSystemBarsAppearance(dark ? 0 : darkIcons, darkIcons)", "} else {",
+    "SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR", "getSystemUiVisibility() & ~darkIcons", "setSystemUiVisibility(dark ? others : others | darkIcons)",
+    "frame.setBackgroundColor(baseColor)", "printJobs == 0) web.setBackgroundColor(baseColor)");
+  inOrder("public void onConfigurationChanged(Configuration configuration)", "super.onConfigurationChanged(configuration);", "if (isNight(configuration) == systemDark) return;",
+    "systemDark = !systemDark;", "showLook();", "openstand-system-look");
+  inOrder("private void printFinished()", "if (!last", "web.setBackgroundColor(baseColor);");
 });

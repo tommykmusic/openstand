@@ -17,13 +17,16 @@
   text-transform: uppercase;
 }
 
+/* A third each. With large text a choice is as wide as its word, and on the next line if it must be. */
 .look-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .look-choice {
+  flex: 1 0 0;
+  min-width: max-content;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -71,7 +74,7 @@
 
 /* Phones: the three under each other. */
 @media (max-width: 440px) {
-  .look-choices {
-    grid-template-columns: minmax(0, 1fr);
+  .look-choice {
+    flex-basis: 100%;
   }
 }

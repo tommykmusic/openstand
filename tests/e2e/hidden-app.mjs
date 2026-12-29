@@ -2,7 +2,7 @@
 // app's desktop/main.mjs, by the app folder tests/e2e/hidden-launch.mjs writes. Every window opens
 // without being shown, is then shown inactive far off-screen without a taskbar button (so page
 // screenshots still work but nothing appears on the desktop), and has its audio muted.
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, nativeTheme } from "electron";
 
 // An off-screen window must still paint and run its timers.
 app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");
@@ -43,4 +43,8 @@ app.on("browser-window-created", (_event, win) => {
   win.setPosition(-12000, -12000);
   win.showInactive();
   win.on("show", () => win.setPosition(-12000, -12000));
+  // The look the window opened in, before its page has loaded (look.e2e.mjs).
+  setImmediate(() => {
+    if (!win.isDestroyed()) globalThis.openedWith = { look: nativeTheme.themeSource, background: win.getBackgroundColor().toLowerCase() };
+  });
 });

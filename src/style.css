@@ -72,6 +72,15 @@
   --score-paper: #fbfaf4;
 }
 
+/* Windows' contrast themes put their own colour behind everything, but not into what is drawn on it. These
+   keep theirs, or the notes, the strings, the black keys and the needle would not show. */
+.paper-scroll,
+.fretboard-neck,
+.piano-bed,
+.tuner-meter {
+  forced-color-adjust: none;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -149,6 +158,12 @@ p {
   color: var(--on-accent);
 }
 
+/* The words in the music keep their dark ink when selected: a light cobalt behind them, in both looks. */
+.paper-scroll ::selection {
+  background: #83b3ff;
+  color: #092045;
+}
+
 /* Full-screen single-view studio shell */
 .app-shell {
   height: 100dvh;
@@ -170,6 +185,7 @@ p {
   border-bottom: 1px solid var(--edge);
   flex: none;
   z-index: 6;
+  container: topbar / inline-size;
 }
 
 .topbar-left {
@@ -178,6 +194,7 @@ p {
   gap: 10px;
   min-width: 0;
   flex: 1;
+  container: topbar-left / inline-size;
 }
 
 .brand-btn {
@@ -1558,12 +1575,12 @@ dialog:has(.yt-picker) {
   width: min(540px, calc(100vw - 24px));
 }
 
+/* Two rules, not light-dark(): in WebViews before 122 a backdrop does not know the variables the build
+   makes of it, and nothing behind the dialog would dim. */
 dialog::backdrop {
-  background: light-dark(rgba(34, 40, 49, 0.5), rgba(4, 9, 14, 0.76));
+  background: rgba(4, 9, 14, 0.76);
 }
 
-/* A rule of its own, not light-dark(): in WebViews before 122 a backdrop does not know the variables the
-   build makes of it. */
 :root[data-look="light"] dialog::backdrop {
   background: rgba(34, 40, 49, 0.5);
 }
@@ -1912,6 +1929,11 @@ kbd {
   border-color: var(--edge-hover);
 }
 
+/* Inside its edge: the list, which scrolls, cuts what lies outside. */
+.yt-result-row:focus-visible {
+  outline-offset: -2px;
+}
+
 .yt-result-row.current {
   border-color: var(--accent-border);
   background: var(--accent-dim);
@@ -1923,7 +1945,7 @@ kbd {
   object-fit: cover;
   border-radius: 5px;
   flex: none;
-  background: var(--well);
+  background: light-dark(var(--edge), var(--well)); /* until the picture has come */
 }
 
 .yt-result-copy {
@@ -3145,19 +3167,20 @@ body.source-recording #instrument-dock .inst-title::after {
   }
 }
 
-/* Top bar on narrow phones: Tuner, Print, Part sounds, Settings and the guide move into a "More" menu. */
+/* Top bar under 540px (phones, half a tablet's screen): Tuner, Print, Part sounds, Settings and the guide
+   move into a "More" menu. New song goes at the same width (links.css, and phoneTopBar in main.js). */
 .more-btn,
 .topbar-more .more-label {
   display: none;
 }
 
-@media (min-width: 481px) {
+@media (min-width: 540px) {
   .topbar-more:not(:popover-open) {
     display: contents;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 539.98px) {
   .topbar-actions .more-btn {
     display: inline-grid;
   }
@@ -3319,15 +3342,30 @@ body.source-recording #instrument-dock .inst-title::after {
   }
 }
 
+/* Phones on their side, where the title and its details share a line: under 860px the number of bars goes
+   (the deck says "Bar 1/16"), under 800px the ensemble too, of which a letter or two fitted, and there
+   only the title shortens. A score without a key (main.js hides it, with the dot before it) then starts
+   with its meter, not with a dot. (Without sheet music that line says what plays, sessions.css.) */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 859.98px) {
+  body:not(.scoreless) .metadata > :is(#measure-count, i:last-of-type) {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 799.98px) {
+  body:not(.scoreless) .metadata {
+    flex: none;
+    max-width: 100%;
+  }
+
+  body:not(.scoreless) .metadata > :is(#ensemble, #ensemble + i, #key[hidden] + i) {
+    display: none;
+  }
+}
+
 /* Phones on their side under 800px wide (740×360, 732×336, 667×375, 592×336): tighter groups in the
    deck's second row (deck.css). */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 799.98px) {
-  /* The title takes the room of the ensemble, of which a letter or two fitted beside it. (Without
-     sheet music that line says what plays, sessions.css.) */
-  body:not(.scoreless) .metadata > :is(#ensemble, #ensemble + i) {
-    display: none;
-  }
-
   .practice-deck {
     padding-inline: 6px;
   }
@@ -3517,12 +3555,21 @@ body.source-recording #instrument-dock .inst-title::after {
 }
 
 /* Responsive adjustments */
-@media (max-width: 960px) {
+
+/* Where the top bar's left side is short, the song's title and details take the room of the app's name:
+   under about 1045px. */
+@container topbar-left (max-width: 410px) {
   .brand-name,
   .nav-divider {
     display: none;
   }
+}
 
+/* Up to 960px they take the room of the buttons' words too, and longer on a short landscape screen, where
+   title and details share a line. */
+@media (max-width: 960px), (orientation: landscape) and (max-height: 500px) and (max-width: 1279.98px) {
+  .brand-name,
+  .nav-divider,
   .topbar-actions .tool-pill span {
     display: none;
   }
@@ -3531,7 +3578,66 @@ body.source-recording #instrument-dock .inst-title::after {
     padding: 0;
     width: 32px;
   }
+}
 
+/* Large text (Android's text size, up to twice the normal): the same steps, those of phones on their side
+   too, at about the same number of letters. ch, the width of a 0, grows with the text; at the normal size
+   the limits in px come first. */
+@container topbar-left (max-width: 41ch) {
+  .brand-name,
+  .nav-divider {
+    display: none;
+  }
+}
+
+@container topbar (max-width: 80ch) {
+  .topbar-actions .tool-pill span {
+    display: none;
+  }
+
+  .topbar-actions .tool-pill {
+    padding: 0;
+    width: 32px;
+  }
+}
+
+@container topbar-left (max-width: 26ch) {
+  body:not(.scoreless) .metadata > :is(#measure-count, i:last-of-type) {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  @container topbar (max-width: 126ch) {
+    .topbar-actions .tool-pill span {
+      display: none;
+    }
+
+    .topbar-actions .tool-pill {
+      padding: 0;
+      width: 32px;
+    }
+  }
+
+  @container topbar-left (max-width: 53ch) {
+    body:not(.scoreless) .metadata > :is(#measure-count, i:last-of-type) {
+      display: none;
+    }
+  }
+
+  @container topbar-left (max-width: 47ch) {
+    body:not(.scoreless) .metadata {
+      flex: none;
+      max-width: 100%;
+    }
+
+    body:not(.scoreless) .metadata > :is(#ensemble, #ensemble + i, #key[hidden] + i) {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 960px) {
   .deck-label {
     display: none;
   }

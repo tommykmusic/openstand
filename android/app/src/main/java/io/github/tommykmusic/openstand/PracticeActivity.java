@@ -244,19 +244,26 @@ public final class PracticeActivity extends Activity {
         return (configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    // A choice in Settings. Android 12 and later also keep it for the app: the launch screen shows it, and
-    // systemDark is then the choice itself. With "system" they give the tablet's own setting back, which
-    // onConfigurationChanged hears a moment later.
+    // A choice in Settings.
     private void chooseLook(String choice) {
         if (choice.equals(look)) return;
         look = choice;
         getPreferences(MODE_PRIVATE).edit().putString(LOOK, choice).apply();
-        if (Build.VERSION.SDK_INT >= 31) {
-            UiModeManager modes = getSystemService(UiModeManager.class);
-            if (modes != null) modes.setApplicationNightMode("dark".equals(choice) ? UiModeManager.MODE_NIGHT_YES
-                    : "light".equals(choice) ? UiModeManager.MODE_NIGHT_NO : UiModeManager.MODE_NIGHT_AUTO);
-        }
+        tellAndroid();
         showLook();
+    }
+
+    // Android 12 and later keep the choice too: the launch screen shows it, and systemDark is then the
+    // choice itself. MODE_NIGHT_AUTO gives the tablet's own setting back, whatever its description says of
+    // the time of day (AOSP, UiModeManagerService.setApplicationNightMode), and onConfigurationChanged
+    // hears of it a moment later. Told at every start as well, since Android can hold another choice than
+    // the app: "Clear storage" on Android 12 empties only the app's, and a tablet updated from Android 11
+    // has none yet.
+    private void tellAndroid() {
+        if (Build.VERSION.SDK_INT < 31) return;
+        UiModeManager modes = getSystemService(UiModeManager.class);
+        if (modes != null) modes.setApplicationNightMode("dark".equals(look) ? UiModeManager.MODE_NIGHT_YES
+                : "light".equals(look) ? UiModeManager.MODE_NIGHT_NO : UiModeManager.MODE_NIGHT_AUTO);
     }
 
     // Everything around the page in the look that shows: the window, the bars and their icons, the WebView's
@@ -269,15 +276,18 @@ public final class PracticeActivity extends Activity {
         window.setBackgroundDrawable(new ColorDrawable(baseColor));
         window.setStatusBarColor(baseColor);
         window.setNavigationBarColor(baseColor);
+        // Dark icons on the bars in the light look. Before Android 15 by the window's old flags, as in
+        // androidx's WindowInsetsControllerCompat: Android 11 reads those too, and a light theme sets them.
         View decor = window.getDecorView();
-        if (Build.VERSION.SDK_INT >= 30) {
+        if (Build.VERSION.SDK_INT >= 35) {
             WindowInsetsController bars = decor.getWindowInsetsController();
             int darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             if (bars != null) bars.setSystemBarsAppearance(dark ? 0 : darkIcons, darkIcons);
         } else {
-            decor.setSystemUiVisibility(dark ? 0
-                    : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            int darkIcons = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int others = decor.getSystemUiVisibility() & ~darkIcons;
+            decor.setSystemUiVisibility(dark ? others : others | darkIcons);
         }
         if (frame != null) frame.setBackgroundColor(baseColor);
         if (web != null && printJobs == 0) web.setBackgroundColor(baseColor);
@@ -297,6 +307,7 @@ public final class PracticeActivity extends Activity {
         super.onCreate(state);
         String saved = getPreferences(MODE_PRIVATE).getString(LOOK, "system");
         look = LOOKS.contains(saved) ? saved : "system";
+        tellAndroid();
         systemDark = isNight(getResources().getConfiguration());
         showLook();
         web = new WebView(this);

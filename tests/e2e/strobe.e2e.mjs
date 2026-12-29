@@ -401,9 +401,9 @@ const levelColours = (page) =>
     };
   });
 // The tuner's layout where it gets tight: the room in the preset's menu for its longest name, whether
-// Needle or Strobe and the gear stand together on one line inside the top row, how many lines the note
-// takes, whether the note line holds its parts and its lamps are round; in full screen, how many lines
-// the readout's longest values take there (a copy of the readout, holding each in turn).
+// Needle or Strobe and the settings button stand together on one line inside the top row, how many lines
+// the note takes, whether the note line holds its parts and its lamps are round; in full screen, how many
+// lines the readout's longest values take there (a copy of the readout, holding each in turn).
 const layoutAt = (page) =>
   page.evaluate(() => {
     const rect = (el) => el.getBoundingClientRect();
@@ -741,8 +741,8 @@ await page.click("#tuner-auto");
 s = await until(page, (s) => s.auto === "Auto" && s.note === "D4");
 check("Back to Auto, the meter names the note heard again", s.auto === "Auto" && s.note === "D4", s);
 
-// Full screen, and Escape leaves it before it closes the tuner. The gear and full screen have tooltips
-// as the app's other icon buttons do; full screen's button says what pressing does, with no pressed state.
+// Full screen, and Escape leaves it before it closes the tuner. The settings and full screen buttons have
+// tooltips as the app's other icon buttons do; full screen's says what pressing does, with no pressed state.
 const icons = await page.evaluate(() =>
   ["tuner-settings-btn", "tuner-full"].map((id) => {
     const button = document.getElementById(id);
@@ -750,7 +750,7 @@ const icons = await page.evaluate(() =>
   }),
 );
 check(
-  "The gear and the full-screen button have tooltips that match their names: Tuner settings, Full screen",
+  "The settings and the full-screen button have tooltips that match their names: Tuner settings, Full screen",
   icons[0].name === "Tuner settings" && icons[0].title === "Tuner settings" && icons[1].name === "Full screen" && icons[1].title === "Full screen" && !icons[1].pressed,
   icons,
 );
@@ -1205,10 +1205,10 @@ await page.click("#tuner-note-up");
 s = await until(page, (s) => s.note === "B♭4");
 check("…and two up: B♭4", s.note === "B♭4" && s.noteSaid === "Manual note B♭4", s);
 // Phones upright 320 to 390 px wide, and one on its side. The preset's menu keeps room for its longest
-// name: where the row has none, Needle or Strobe and the gear go under it, together. Manual's note, at its
-// widest (C♯5), stays on one line between its steps and round lamps, in the dialog and in full screen,
-// where the readout's longest values stay on one line too. Full screen's own button leaves it here, as
-// below: Escape is checked in section 1.
+// name: where the row has none, Needle or Strobe and the settings button go under it, together. Manual's
+// note, at its widest (C♯5), stays on one line between its steps and round lamps, in the dialog and in
+// full screen, where the readout's longest values stay on one line too. Full screen's own button leaves it
+// here, as below: Escape is checked in section 1.
 for (let i = 0; i < 3; i++) await page.click("#tuner-note-up");
 s = await until(page, (s) => s.note === "C♯5");
 // How far the dialog itself scrolls: nothing, where only its content scrolls.
@@ -1238,7 +1238,7 @@ for (const [width, height] of [[320, 568], [340, 720], [360, 780], [390, 844], [
 }
 await page.setViewportSize({ width: 1440, height: 900 });
 check(
-  "On phones 320 to 390 px wide and on its side, the preset's menu has room for its longest name, and Needle or Strobe and the gear stand together",
+  "On phones 320 to 390 px wide and on its side, the preset's menu has room for its longest name, and Needle or Strobe and the settings button stand together",
   s.note === "C♯5" && phones.every(({ dialog }) => dialog.room >= dialog.widest && dialog.together),
   phones.map(({ dialog: { size, room, widest, together } }) => ({ size, room, widest, together })),
 );

@@ -3279,7 +3279,7 @@ function applySessionLayout() {
     kind === "score" ? "Back to score" : kind === "youtube" ? "Back to the video" : "Back to the recording",
   );
   // The phone's More menu has no print or part sounds without sheet music (sessions.css).
-  $("more-btn").title = kind === "score" ? "More: tuner, print, part sounds, guide" : "More: tuner, guide";
+  $("more-btn").title = kind === "score" ? "More: tuner, print, part sounds, settings, guide" : "More: tuner, settings, guide";
   showSessionTitle();
 }
 
@@ -5996,7 +5996,7 @@ function showTuner() {
   settingsBtn.setAttribute("aria-expanded", "false");
   settingsBtn.setAttribute("aria-controls", "tuner-settings");
   settingsBtn.innerHTML = icon("Settings2", 17);
-  // Needle or Strobe and the gear keep together: on a phone they go under the preset as one.
+  // Needle or Strobe and the settings button keep together: on a phone they go under the preset as one.
   const topEnd = document.createElement("div");
   topEnd.className = "tuner-top-end";
   topEnd.append(modes, settingsBtn);
@@ -6720,7 +6720,7 @@ $("sound").add(muted);
 
 // Phones have no room for New song in the top bar (links.css): Open opens the chooser there, whose
 // "Import a score" opens the file picker.
-const phoneTopBar = window.matchMedia("(max-width: 480px)");
+const phoneTopBar = window.matchMedia("(max-width: 539.98px)");
 const openLabel = $("open").getAttribute("aria-label");
 const labelOpen = () =>
   $("open").setAttribute("aria-label", phoneTopBar.matches ? "Practice a new song" : openLabel);

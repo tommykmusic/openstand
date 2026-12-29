@@ -271,8 +271,9 @@
   pointer-events: none;
 }
 @media print {
-  /* 10 mm margins on any paper (CSS wins over Electron's printToPDF margins). The white page keeps
-     the dark window or WebView base colour out of the margins even when backgrounds are printed. */
+  /* 10 mm margins on any paper (CSS wins over Electron's printToPDF margins). The white page keeps the
+     window's or the WebView's own colour (dark or off-white) out of the margins even when backgrounds
+     are printed. */
   @page {
     margin: 10mm;
     background: #ffffff;

@@ -46,7 +46,7 @@ const NUMBER_ROOM = 16; // the timeline's least height for numbers (px)
 // whole minutes, or on 10 s when zoomed in), what has played in cobalt, and the ticks in the loop (from
 // bounds[0] to bounds[1] px, or null) shaded like the Recording's bars. played: px played (-1: none).
 // colors, here and below: a set of WAVE_COLORS.
-export function drawRuler(ctx, { view, width, height, played = -1, bounds = null, colors = WAVE_COLORS.dark }) {
+export function drawRuler(ctx, { view, width, height, played = -1, bounds = null, colors }) {
   const middle = Math.round(height / 2);
   ctx.fillStyle = colors.track;
   ctx.fillRect(0, middle - 1, width, 2);
@@ -66,7 +66,7 @@ export function drawRuler(ctx, { view, width, height, played = -1, bounds = null
 // measure's number sits beside it at the top, on every measure or every 2nd, 4th... as the width
 // allows. lines: the source's bar lines ({ time, bar }, sync.js barLines); label(bar): the measure's
 // number in the score. Returns the ticks drawn (for tests and styling).
-export function drawBarTicks(ctx, { lines, view, width, height, label = (bar) => String(bar + 1), colors = WAVE_COLORS.dark }) {
+export function drawBarTicks(ctx, { lines, view, width, height, label = (bar) => String(bar + 1), colors }) {
   if (!Array.isArray(lines) || !lines.length) return [];
   ctx.save();
   ctx.font = BAR_FONT;
@@ -103,7 +103,7 @@ export function drawBarTicks(ctx, { lines, view, width, height, label = (bar) =>
 
 // The loop's A and B lines, 2px each just inside the loop: cobalt while it plays, dim while it is off,
 // an amber A while it waits for B. loop: { a, b, on } or { a, b: null } in seconds, or null.
-export function drawLoopLines(ctx, { loop, view, width, height, colors = WAVE_COLORS.dark }) {
+export function drawLoopLines(ctx, { loop, view, width, height, colors }) {
   if (!loop || typeof loop.a !== "number") return;
   ctx.fillStyle = loop.b === null ? colors.lineWaiting : loop.on ? colors.lineOn : colors.lineOff;
   for (const [t, inside] of [

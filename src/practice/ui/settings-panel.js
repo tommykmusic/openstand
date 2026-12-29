@@ -25,21 +25,30 @@ export function createSettingsPanel({ look, icon }) {
         <label class="look-choice"><input type="radio" name="look" value="${value}">${icon(picture, 17)}<span>${name}</span></label>`,
       ).join("")}
       </div>
-      <p class="setting-sub" id="look-note"></p>
+      <p class="setting-sub" id="look-note" role="status"></p>
     </fieldset>`;
+  const inputs = [...element.querySelectorAll("input")];
   const note = element.querySelector("#look-note");
   const write = () => {
-    note.textContent = lookNote(look.choice, look.shown);
+    for (const input of inputs) input.checked = input.value === look.choice;
+    const text = lookNote(look.choice, look.shown);
+    if (note.textContent !== text) note.textContent = text;
   };
-  for (const input of element.querySelectorAll("input")) {
-    input.checked = input.value === look.choice;
+  // After a change the line waits a moment: back on System, the look that was forced still shows first
+  // (look.js), and a screen reader would read the wrong one out.
+  let waiting = 0;
+  const writeSoon = () => {
+    clearTimeout(waiting);
+    waiting = setTimeout(write, 150);
+  };
+  for (const input of inputs) {
     input.addEventListener("change", () => {
       look.choose(input.value);
-      write();
+      writeSoon();
     });
   }
   write();
-  // The system's own setting can change while this is open.
-  const stop = look.onChange(() => (element.isConnected ? write() : stop()));
+  // The system's own setting, or the choice in another copy of the app, can change while this is open.
+  const stop = look.onChange(() => (element.isConnected ? writeSoon() : stop()));
   return element;
 }

@@ -34,7 +34,7 @@ body:
     id: device
     attributes:
       label: Version and device
-      placeholder: OpenStand 1.0.0, Galaxy Tab S9, Android 16
+      placeholder: OpenStand 1.0.1, Galaxy Tab S9, Android 16
   - type: markdown
     attributes:
       value: |

@@ -173,6 +173,22 @@ for (const look of ["light", "dark"]) {
   check(`${look}: the page, the window and Windows' own parts change together, and it is saved`, shows(s, look) && s.source === look && s.saved === look && s.file === look, s);
   check(`${look}: Settings stays open and says so`, panel.open && panel.chosen === look && panel.note === `Always ${look}, whatever this device is set to.`, panel);
   await page.screenshot({ path: join(out, `settings-${look}.png`) });
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: look });
+  const deck = await page.evaluate(() => {
+    const distinct = (selector) => {
+      const pressed = document.querySelector(`${selector}[aria-pressed="true"]`);
+      const other = document.querySelector(`${selector}[aria-pressed="false"]`);
+      return getComputedStyle(pressed).backgroundColor !== getComputedStyle(other).backgroundColor;
+    };
+    return {
+      source: distinct(".seg-btn"),
+      speed: distinct(".speed-chips [data-speed]"),
+      volume: getComputedStyle(document.querySelector("#volume")).appearance !== "none",
+    };
+  });
+  check(`${look}: contrast mode distinguishes source and speed and uses a native volume slider`, deck.source && deck.speed && deck.volume, deck);
+  await page.emulateMedia({ forcedColors: null, colorScheme: null });
 }
 check("The waveform is drawn in each look's own colour", waves.light && waves.dark && waves.light !== waves.dark, waves);
 const ONE_LOOK = "rgb(251, 250, 244) rgb(34, 40, 49) / rgb(249, 248, 246) / rgb(38, 44, 53) rgb(163, 173, 189)";

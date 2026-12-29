@@ -4,32 +4,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { AUDIO_FILE_LIMIT, SCORE_LIMIT, openProblem, openedKind } from "../desktop/open-file.mjs";
 import { isAudioFile, isScoreFile } from "../src/practice/sessions.js";
+import { jdkTools } from "./helpers/jdk.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const run = promisify(execFile);
-const exe = process.platform === "win32" ? ".exe" : "";
-const jdkBin = [process.env.JAVA_HOME && join(process.env.JAVA_HOME, "bin"), ...(process.env.PATH || "").split(delimiter)]
-  .filter(Boolean)
-  .find((folder) => existsSync(join(folder, "javac" + exe)) && existsSync(join(folder, "java" + exe)));
-const skip = !jdkBin && "no Java on this computer";
+const { javac, java, skip } = jdkTools();
 
 test("Android's Open with takes scores and audio files as the desktop app does", { skip, timeout: 120000 }, async (t) => {
   const classes = await mkdtemp(join(tmpdir(), "openstand-opened-jvm-"));
   t.after(() => rm(classes, { recursive: true, force: true }));
   const source = (file) => join(root, "android/app/src/main/java/io/github/tommykmusic/openstand", file);
-  await run(join(jdkBin, "javac" + exe), ["-encoding", "UTF-8", "-nowarn", "-d", classes,
+  await run(javac, ["-encoding", "UTF-8", "-nowarn", "-d", classes,
     source("OpenedFile.java"), source("LinksProxy.java"),
     join(root, "tests/java/io/github/tommykmusic/openstand/OpenedFileHarness.java")], { timeout: 60000 });
   const harness = async (args) => {
-    const { stdout } = await run(join(jdkBin, "java" + exe), ["-cp", classes, "io.github.tommykmusic.openstand.OpenedFileHarness", ...args],
+    const { stdout } = await run(java, ["-cp", classes, "io.github.tommykmusic.openstand.OpenedFileHarness", ...args],
       { timeout: 30000 });
     return stdout.trim().split(/\r?\n/).map((line) => JSON.parse(line));
   };
